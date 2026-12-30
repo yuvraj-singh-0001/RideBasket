@@ -1,4 +1,4 @@
-export const VEHICLES = [
+export const PARCEL_VEHICLES = [
   {
     id: 'bike',
     name: 'Bike',
@@ -54,12 +54,60 @@ export const VEHICLES = [
     badgeTone: 'orange',
     image: '/veh-truck.jpg',
     emoji: '🚚',
-    capacity: 'Up to 1,200 kg',
-    size: '8 × 4.8 × 5 ft',
+    capacity: 'Up to 1,000 kg',
+    size: '7 × 4.8 × 5 ft',
     etaMin: 12,
     baseFare: 299,
     perKm: 34,
   },
+];
+
+export const TRUCK_VEHICLES = [
+  PARCEL_VEHICLES[2], // 3-Wheeler (500 kg)
+  {
+    ...PARCEL_VEHICLES[3],
+    name: 'Mini-Truck',
+    badge: 'POPULAR',
+  },
+  {
+    id: 'pickup',
+    name: 'Pickup 8ft',
+    category: 'truck',
+    tagline: 'Open-bed utility truck for construction & bulky loads',
+    badge: 'HEAVY',
+    badgeTone: 'orange',
+    image: '/veh-pickup.jpg',
+    emoji: '🛻',
+    capacity: 'Up to 1,500 kg',
+    size: '8 × 5.2 × 5 ft',
+    etaMin: 14,
+    baseFare: 449,
+    perKm: 42,
+  },
+  {
+    id: 'container',
+    name: 'Container',
+    category: 'truck',
+    tagline: 'Weather-proof 14ft truck for full shifting & B2B cargo',
+    badge: 'PRO',
+    badgeTone: 'orange',
+    image: '/veh-container.jpg',
+    emoji: '🚛',
+    capacity: 'Up to 3,500 kg',
+    size: '14 × 6 × 6.5 ft',
+    etaMin: 20,
+    baseFare: 899,
+    perKm: 58,
+  },
+];
+
+export const VEHICLES = [
+  PARCEL_VEHICLES[0],
+  PARCEL_VEHICLES[1],
+  PARCEL_VEHICLES[2],
+  PARCEL_VEHICLES[3],
+  TRUCK_VEHICLES[2],
+  TRUCK_VEHICLES[3],
 ];
 
 export const SCHEDULE_OPTIONS = [
@@ -87,6 +135,81 @@ export const CITY_LOCATIONS = [
   { id: 'loc6', name: 'CyberHub, Gurugram', detail: 'DLF Phase 2, Gurugram', x: 20, y: 76 },
   { id: 'loc7', name: 'Noida Sector 18', detail: 'Atta Market Metro, Noida', x: 86, y: 44 },
   { id: 'loc8', name: 'IGI Airport Cargo', detail: 'Terminal 3 Cargo Complex, New Delhi', x: 22, y: 42 },
+];
+
+export const DROP_SUGGESTIONS = [
+  {
+    id: 'ds1',
+    title: 'Connaught Place, Block A',
+    detail: 'Rajiv Chowk Metro Gate 2, New Delhi',
+    km: '14.2 km',
+    estKm: 14.2,
+    city: 'local',
+  },
+  {
+    id: 'ds2',
+    title: 'Okhla Industrial Area Phase 3',
+    detail: 'Plot 42, Near NSIC Metro Station, New Delhi',
+    km: '8.5 km',
+    estKm: 8.5,
+    city: 'local',
+  },
+  {
+    id: 'ds3',
+    title: 'Select CITYWALK Mall',
+    detail: 'A-3, Saket District Centre, New Delhi',
+    km: '6.1 km',
+    estKm: 6.1,
+    city: 'local',
+  },
+  {
+    id: 'ds4',
+    title: 'Lajpat Nagar Central Market',
+    detail: 'Ring Road, Block J, Lajpat Nagar II, New Delhi',
+    km: '11.4 km',
+    estKm: 11.4,
+    city: 'local',
+  },
+  {
+    id: 'ds5',
+    title: 'Nehru Place IT Hub',
+    detail: 'Tower 4, Commercial Complex, New Delhi',
+    km: '7.8 km',
+    estKm: 7.8,
+    city: 'local',
+  },
+  {
+    id: 'ds6',
+    title: 'CyberHub, DLF Phase 2',
+    detail: 'NH-8, Gurugram, Haryana',
+    km: '24.5 km',
+    estKm: 24.5,
+    city: 'intercity',
+  },
+  {
+    id: 'ds7',
+    title: 'Noida Sector 18 Market',
+    detail: 'Atta Market Metro Station, Noida, UP',
+    km: '21.8 km',
+    estKm: 21.8,
+    city: 'intercity',
+  },
+  {
+    id: 'ds8',
+    title: 'Faridabad Industrial Hub',
+    detail: 'Sector 24, Mathura Road, Faridabad',
+    km: '28.4 km',
+    estKm: 28.4,
+    city: 'intercity',
+  },
+  {
+    id: 'ds9',
+    title: 'IGI Airport Cargo Terminal',
+    detail: 'Terminal 3 Cargo Complex, New Delhi',
+    km: '19.6 km',
+    estKm: 19.6,
+    city: 'intercity',
+  },
 ];
 
 export const SAVED_ADDRESSES = [
@@ -125,13 +248,16 @@ export const DRIVERS = [
 
 export const PROMO_CODES = {
   FIRST20: { code: 'FIRST20', label: 'Flat 20% OFF on your first delivery', pct: 20, max: 120 },
+  EV30: { code: 'EV30', label: '₹30 OFF on EV Scooter deliveries', flat: 30 },
   FAST50: { code: 'FAST50', label: '₹50 OFF on Bike & EV deliveries', flat: 50 },
-  TRUCK150: { code: 'TRUCK150', label: '₹150 OFF on 3-Wheeler & Mini-Truck', flat: 150 },
+  AUTO100: { code: 'AUTO100', label: '₹100 OFF on 3-Wheeler Cargo', flat: 100 },
+  TRUCK150: { code: 'TRUCK150', label: '₹150 OFF on Mini-Truck bookings', flat: 150 },
 };
 
 export const PROMO_BANNERS = [
   {
     id: 'b1',
+    eyebrow: 'BIKE COURIER',
     title: 'Send parcels across\ncity in 30 mins!',
     subtitle: 'Flat 20% OFF on your first delivery',
     cta: 'Book now',
@@ -142,13 +268,36 @@ export const PROMO_BANNERS = [
   },
   {
     id: 'b2',
-    title: 'Mini-Trucks for\nheavy shifting!',
-    subtitle: 'Save ₹150 with code TRUCK150',
+    eyebrow: 'EV SCOOTER',
+    title: 'Eco-friendly EV\ncourier rides!',
+    subtitle: 'Save ₹30 · Zero emission city drop',
+    cta: 'Try EV now',
+    vehicleId: 'ev',
+    mode: 'parcel',
+    code: 'EV30',
+    image: '/promo-ev-boxes.jpg',
+  },
+  {
+    id: 'b3',
+    eyebrow: '3-WHEELER CARGO',
+    title: 'Move cartons &\nshop stock fast!',
+    subtitle: 'Up to 500 kg · Code AUTO100',
+    cta: 'Book auto',
+    vehicleId: 'auto',
+    mode: 'truck',
+    code: 'AUTO100',
+    image: '/promo-auto-cargo.jpg',
+  },
+  {
+    id: 'b4',
+    eyebrow: 'MINI-TRUCK',
+    title: 'Shift homes &\nheavy loads easily!',
+    subtitle: 'Up to 1,200 kg · Save ₹150',
     cta: 'Book truck',
     vehicleId: 'truck',
     mode: 'truck',
     code: 'TRUCK150',
-    image: '/promo-bike-boxes.jpg',
+    image: '/promo-truck-cargo.jpg',
   },
 ];
 

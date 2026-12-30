@@ -7,6 +7,8 @@ import {
   Clock,
   Home as HomeIcon,
   Navigation,
+  PackageCheck,
+  Radio,
   Search,
   ShieldCheck,
   Star,
@@ -14,13 +16,15 @@ import {
 } from 'lucide-react';
 import {
   CITY_LOCATIONS,
-  PROMO_BANNERS,
+  PARCEL_VEHICLES,
   SCHEDULE_OPTIONS,
+  TRUCK_VEHICLES,
   VEHICLES,
   calcDistanceKm,
 } from '../data/logistics';
 import { useApp } from '../context/AppContext';
 import RouteMap from '../components/RouteMap';
+import PromoCarousel from '../components/PromoCarousel';
 
 export default function HomeView() {
   const {
@@ -48,6 +52,7 @@ export default function HomeView() {
   const activeOrder = orders.find((o) => o.status === 'active');
   const currentSchedule =
     SCHEDULE_OPTIONS.find((s) => s.id === scheduleSlot) || SCHEDULE_OPTIONS[0];
+  const visibleVehicles = serviceMode === 'truck' ? TRUCK_VEHICLES : PARCEL_VEHICLES;
 
   const handleWhereSubmit = (e) => {
     e.preventDefault();
@@ -133,22 +138,23 @@ export default function HomeView() {
             </button>
           )}
 
-          {/* Search Pill + Schedule Dropdown */}
+          {/* Search Pill + Schedule Dropdown -> opens "Plan Your Delivery" screen! */}
           <div className="relative">
-            <form
-              onSubmit={handleWhereSubmit}
-              className="flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#f4f5f7] py-1.5 pl-4 pr-1.5"
-            >
-              <Search className="h-4.5 w-4.5 shrink-0 text-slate-600" />
-              <input
-                type="text"
-                value={whereQuery}
-                onChange={(e) => setWhereQuery(e.target.value)}
-                placeholder={
-                  serviceMode === 'truck' ? 'Where to move goods?' : 'Where to deliver?'
-                }
-                className="min-w-0 flex-1 bg-transparent py-2 text-[14px] font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-500 focus:outline-none"
-              />
+            <div className="flex items-center gap-2 rounded-full border border-slate-200/80 bg-[#f4f5f7] py-1.5 pl-4 pr-1.5 shadow-[0_4px_14px_rgba(15,23,42,0.04)]">
+              <button
+                type="button"
+                onClick={() => navigateTo('plan')}
+                className="flex min-w-0 flex-1 items-center gap-2.5 py-2 text-left"
+              >
+                <Search className="h-4.5 w-4.5 shrink-0 text-slate-600" />
+                <span className="truncate text-[14px] font-semibold text-slate-500">
+                  {whereQuery.trim()
+                    ? whereQuery
+                    : serviceMode === 'truck'
+                    ? 'Where to move goods?'
+                    : 'Where to deliver?'}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => setShowSchedule((v) => !v)}
@@ -158,7 +164,7 @@ export default function HomeView() {
                 <span>{currentSchedule.label === 'Now' ? 'Schedule' : currentSchedule.label}</span>
                 <ChevronDown className="h-3 w-3 text-slate-500" />
               </button>
-            </form>
+            </div>
 
             {showSchedule && (
               <div className="animate-pop-in absolute top-full right-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
@@ -219,76 +225,34 @@ export default function HomeView() {
             ))}
           </div>
 
-          {/* Diagonal Black + Orange Promo Banner Carousel (Exact Mockup!) */}
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
-            {PROMO_BANNERS.map((banner) => (
-              <div
-                key={banner.id}
-                onClick={() =>
-                  openBooking({
-                    mode: banner.mode,
-                    vehicleId: banner.vehicleId,
-                    promo: banner.code,
-                  })
-                }
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) =>
-                  e.key === 'Enter' &&
-                  openBooking({ mode: banner.mode, vehicleId: banner.vehicleId, promo: banner.code })
-                }
-                className="tap-scale relative h-[156px] w-[90%] shrink-0 snap-center overflow-hidden rounded-3xl bg-[#FF5613] shadow-[0_12px_30px_rgba(255,86,19,0.22)]"
-              >
-                {/* Right-side real 3D motorcycle & boxes photo */}
-                <img
-                  src={banner.image}
-                  alt=""
-                  className="pointer-events-none absolute top-0 right-0 h-full w-[58%] object-cover object-center select-none"
-                />
+          {/* Auto-Sliding Diagonal Promo Carousel (Bike, EV Scooter, 3-Wheeler, Mini-Truck) */}
+          <PromoCarousel />
 
-                {/* Diagonal Dark Left Block */}
-                <div
-                  className="absolute inset-0 bg-[#141211]"
-                  style={{
-                    clipPath: 'polygon(0 0, 68% 0, 50% 100%, 0 100%)',
-                  }}
-                />
-
-                {/* Banner Copy */}
-                <div className="relative z-10 flex h-full w-[62%] flex-col justify-between p-4 text-white">
-                  <div>
-                    <h3 className="whitespace-pre-line text-[16px] font-extrabold leading-[1.2] tracking-tight">
-                      {banner.title}
-                    </h3>
-                    <p className="mt-1.5 text-[11px] font-medium text-white/75">
-                      {banner.subtitle}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="inline-flex items-center rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-[#141211] shadow-sm">
-                      {banner.cta}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Choose Vehicle 4-Column Card Grid (Exact Mockup!) */}
+          {/* Choose Vehicle 4-Column Card Grid (Switches dynamically between Send Parcel & Book Truck!) */}
           <section className="space-y-3 pt-1">
             <button
               type="button"
               onClick={() => navigateTo('services')}
               className="flex w-full items-center justify-between text-left"
             >
-              <h2 className="text-[16.5px] font-extrabold tracking-tight text-slate-900">
-                Choose Vehicle
-              </h2>
+              <div>
+                <h2 className="text-[16.5px] font-extrabold tracking-tight text-slate-900">
+                  {serviceMode === 'truck' ? 'Choose Loading Truck' : 'Choose Vehicle'}
+                </h2>
+                <p className="text-[11px] font-medium text-slate-400">
+                  {serviceMode === 'truck'
+                    ? 'Heavy cargo, shifting & wholesale loads'
+                    : 'Fast city couriers & parcel drops'}
+                </p>
+              </div>
               <ChevronRight className="h-4.5 w-4.5 text-slate-400" />
             </button>
 
-            <div className="grid grid-cols-4 gap-2">
-              {VEHICLES.map((veh) => (
+            <div
+              key={serviceMode}
+              className="grid grid-cols-4 gap-2 animate-slide-text-in"
+            >
+              {visibleVehicles.map((veh) => (
                 <button
                   key={veh.id}
                   type="button"
@@ -309,6 +273,7 @@ export default function HomeView() {
                     <img
                       src={veh.image}
                       alt={veh.name}
+                      loading="eager"
                       className="h-full w-full object-contain mix-blend-multiply select-none"
                       draggable={false}
                     />
@@ -316,8 +281,63 @@ export default function HomeView() {
                   <span className="mt-1.5 text-center text-[11px] font-bold text-slate-800 leading-tight">
                     {veh.name}
                   </span>
+                  <span className="text-[9.5px] font-semibold text-slate-400">
+                    {veh.capacity.replace('Up to ', '')}
+                  </span>
                 </button>
               ))}
+            </div>
+          </section>
+
+          {/* Trust & Safety Promise Cards: Live Track · Safe & OTP · Your Items */}
+          <section className="space-y-2.5 pt-1">
+            <h3 className="text-[14px] font-extrabold tracking-tight text-slate-900">
+              Why send with RideBasket?
+            </h3>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                {
+                  icon: Radio,
+                  title: 'Live Track',
+                  sub: 'Real-time GPS route updates',
+                  bg: 'bg-orange-50 border-orange-100',
+                  iconBg: 'bg-[#FF5613] text-white',
+                },
+                {
+                  icon: ShieldCheck,
+                  title: '100% Safe',
+                  sub: 'OTP verified pickup & drop',
+                  bg: 'bg-emerald-50/70 border-emerald-100',
+                  iconBg: 'bg-emerald-600 text-white',
+                },
+                {
+                  icon: PackageCheck,
+                  title: 'Your Items',
+                  sub: 'Insured & careful handling',
+                  bg: 'bg-slate-50 border-slate-200/80',
+                  iconBg: 'bg-[#141211] text-white',
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className={`flex flex-col items-start rounded-2xl border p-3 ${item.bg}`}
+                  >
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-xl shadow-xs ${item.iconBg}`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="mt-2 text-[11.5px] font-extrabold text-slate-900 leading-tight">
+                      {item.title}
+                    </div>
+                    <div className="mt-0.5 text-[9.5px] font-medium text-slate-500 leading-snug">
+                      {item.sub}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
         </div>
@@ -441,38 +461,8 @@ export default function HomeView() {
           <div className="col-span-5 flex flex-col gap-5">
             <RouteMap pickup={pickupLoc} drop={dropLoc} vehicleEmoji="🏍️" className="h-64 w-full shadow-sm" />
 
-            {/* Desktop Promo Card */}
-            <div
-              onClick={() => openBooking({ mode: 'parcel', vehicleId: 'bike', promo: 'FIRST20' })}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && openBooking({ mode: 'parcel', vehicleId: 'bike' })}
-              className="relative flex-1 min-h-[190px] cursor-pointer overflow-hidden rounded-3xl bg-[#FF5613] shadow-sm transition-transform hover:-translate-y-0.5"
-            >
-              <img
-                src="/promo-bike-boxes.jpg"
-                alt=""
-                className="absolute top-0 right-0 h-full w-[58%] object-cover"
-              />
-              <div
-                className="absolute inset-0 bg-[#141211]"
-                style={{ clipPath: 'polygon(0 0, 68% 0, 50% 100%, 0 100%)' }}
-              />
-              <div className="relative z-10 flex h-full w-[62%] flex-col justify-between p-6 text-white">
-                <div>
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
-                    CODE: FIRST20
-                  </span>
-                  <h3 className="mt-2.5 text-xl font-extrabold leading-tight">
-                    Flat 20% OFF your first parcel
-                  </h3>
-                  <p className="mt-1 text-xs text-white/75">Express bike &amp; EV delivery</p>
-                </div>
-                <span className="w-fit rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-[#141211]">
-                  Book now
-                </span>
-              </div>
-            </div>
+            {/* Desktop Auto-Sliding Promo Carousel */}
+            <PromoCarousel tall />
           </div>
         </section>
 
@@ -494,8 +484,8 @@ export default function HomeView() {
             </button>
           </div>
 
-          <div className="grid grid-cols-4 gap-5">
-            {VEHICLES.map((veh) => (
+          <div key={serviceMode} className="grid grid-cols-4 gap-5 animate-slide-text-in">
+            {visibleVehicles.map((veh) => (
               <button
                 key={veh.id}
                 type="button"

@@ -35,14 +35,23 @@ export default function BookingView() {
     createOrder,
     navigateTo,
     walletBalance,
+    bookingReceiver,
     showToast,
   } = useApp();
 
   const [parcelTypeId, setParcelTypeId] = useState('docs');
-  const [receiverName, setReceiverName] = useState('');
-  const [receiverPhone, setReceiverPhone] = useState('');
-  const [paymentMode, setPaymentMode] = useState('UPI');
+  const [receiverName, setReceiverName] = useState(bookingReceiver?.name || '');
+  const [receiverPhone, setReceiverPhone] = useState(bookingReceiver?.phone || '');
+  const [paymentMode, setPaymentMode] = useState(
+    bookingReceiver?.payer === 'receiver' ? 'CASH' : 'UPI'
+  );
   const [promoApplied, setPromoApplied] = useState(Boolean(promoDraft && PROMO_CODES[promoDraft]));
+
+  useEffect(() => {
+    if (bookingReceiver?.name) setReceiverName(bookingReceiver.name);
+    if (bookingReceiver?.phone) setReceiverPhone(bookingReceiver.phone);
+    if (bookingReceiver?.payer === 'receiver') setPaymentMode('CASH');
+  }, [bookingReceiver]);
 
   useEffect(() => {
     if (promoDraft && PROMO_CODES[promoDraft]) setPromoApplied(true);
@@ -165,7 +174,7 @@ export default function BookingView() {
             <label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               Select vehicle
             </label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-3">
               {VEHICLES.map((v) => {
                 const isSelected = v.id === selectedVehicleId;
                 return (
@@ -173,7 +182,7 @@ export default function BookingView() {
                     key={v.id}
                     type="button"
                     onClick={() => setSelectedVehicleId(v.id)}
-                    className={`tap-scale flex flex-col items-center rounded-2xl border p-2 text-center transition-all ${
+                    className={`tap-scale flex w-[92px] shrink-0 flex-col items-center rounded-2xl border p-2 text-center transition-all sm:w-auto ${
                       isSelected
                         ? 'border-[#FF5613] bg-orange-50/70 ring-2 ring-orange-500/15'
                         : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
@@ -184,7 +193,7 @@ export default function BookingView() {
                       alt={v.name}
                       className="h-12 w-12 object-contain mix-blend-multiply"
                     />
-                    <span className="mt-1 text-[11px] font-extrabold text-slate-900">
+                    <span className="mt-1 whitespace-nowrap text-[11px] font-extrabold text-slate-900">
                       {v.name}
                     </span>
                     <span className="text-[10px] font-bold text-[#FF5613]">

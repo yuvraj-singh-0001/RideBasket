@@ -70,6 +70,13 @@ export function AppProvider({ children }) {
   const [scheduleSlot, setScheduleSlot] = useState('now');
   const [dropDraft, setDropDraft] = useState('');
   const [promoDraft, setPromoDraft] = useState('FIRST20');
+  const [bookingReceiver, setBookingReceiver] = useState(() => saved?.bookingReceiver || {
+    name: '',
+    phone: '',
+    landmark: '',
+    payer: 'sender', // 'sender' | 'receiver'
+  });
+  const [savedReceivers, setSavedReceivers] = useState(() => saved?.savedReceivers || []);
 
   // Addresses & Live GPS
   const [addresses, setAddresses] = useState(() => saved?.addresses || SAVED_ADDRESSES);
@@ -115,12 +122,14 @@ export function AppProvider({ children }) {
           orders,
           walletBalance,
           profile,
+          bookingReceiver,
+          savedReceivers,
         })
       );
     } catch {
       // ignore storage errors
     }
-  }, [addresses, activeAddress, orders, walletBalance, profile]);
+  }, [addresses, activeAddress, orders, walletBalance, profile, bookingReceiver, savedReceivers]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -286,6 +295,18 @@ export function AppProvider({ children }) {
     [showToast]
   );
 
+  const saveReceiver = useCallback((rec) => {
+    setBookingReceiver(rec);
+    if (!rec.saveForLater || !rec.name || !rec.phone) return;
+    setSavedReceivers((prev) => {
+      const exists = prev.some((r) => r.phone === rec.phone);
+      if (exists) {
+        return prev.map((r) => (r.phone === rec.phone ? { ...r, ...rec } : r));
+      }
+      return [{ id: `rec-${Date.now()}`, ...rec }, ...prev].slice(0, 6);
+    });
+  }, []);
+
   const topUpWallet = useCallback(
     (amount) => {
       setWalletBalance((prev) => prev + amount);
@@ -336,6 +357,10 @@ export function AppProvider({ children }) {
     setDropDraft,
     promoDraft,
     setPromoDraft,
+    bookingReceiver,
+    setBookingReceiver,
+    savedReceivers,
+    saveReceiver,
     addresses,
     activeAddress,
     selectAddress,

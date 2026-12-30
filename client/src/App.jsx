@@ -13,6 +13,7 @@ import LocationSheet from './components/LocationSheet';
 import InboxSheet from './components/InboxSheet';
 import ToastStack from './components/ToastStack';
 import HomeView from './views/HomeView';
+import PlanDeliveryView from './views/PlanDeliveryView';
 import ServicesView from './views/ServicesView';
 import BookingView from './views/BookingView';
 import OrdersView from './views/OrdersView';
@@ -29,6 +30,8 @@ function AppShell({ onReplaySplash }) {
 
   const renderView = () => {
     switch (activeTab) {
+      case 'plan':
+        return <PlanDeliveryView />;
       case 'services':
         return <ServicesView />;
       case 'booking':
@@ -43,46 +46,61 @@ function AppShell({ onReplaySplash }) {
     }
   };
 
+  const isFullScreenMobile = activeTab === 'plan';
+
   return (
-    <div className="flex min-h-dvh flex-col bg-white text-slate-900 lg:bg-slate-50 animate-pop-in">
-      {/* Desktop Logistics Website Navbar */}
-      <DesktopNavbar />
+    <>
+      <div className="flex min-h-dvh flex-col bg-white text-slate-900 lg:bg-slate-50 animate-fade-in">
+        {/* Desktop Logistics Website Navbar */}
+        <DesktopNavbar />
 
-      {/* Mobile Native Parcel App Header */}
-      <MobileAppHeader />
+        {/* Mobile Native Parcel App Header (hidden on full-screen Plan Your Delivery) */}
+        {!isFullScreenMobile && <MobileAppHeader />}
 
-      {/* Main Content */}
-      <main className="flex-1 pb-24 lg:pb-0">{renderView()}</main>
+        {/* Main Content */}
+        <main className={`flex-1 lg:pb-0 ${isFullScreenMobile ? 'pb-0' : 'pb-24'}`}>
+          {renderView()}
+        </main>
 
-      {/* Desktop Footer */}
-      <DesktopFooter />
+        {/* Desktop Footer */}
+        <DesktopFooter />
+      </div>
 
-      {/* Mobile 4-Tab Bottom Navigation Bar */}
-      <MobileBottomNav />
+      {/* Mobile 4-Tab Bottom Navigation Bar (hidden on full-screen Plan Your Delivery) */}
+      {!isFullScreenMobile && <MobileBottomNav />}
 
       {/* Adaptive Modals / Drawers */}
       <LocationSheet />
       <InboxSheet />
-    </div>
+    </>
   );
 }
 
-function useDynamicThemeColor(stage) {
+function useDynamicThemeColor(stage, activeTab) {
   useEffect(() => {
     const color =
       stage === 'playing'
         ? '#000000'
-        : stage === 'auth'
+        : stage === 'auth' || (stage === 'app' && activeTab === 'plan')
         ? '#110e0c'
         : '#ffffff';
     const statusBarStyle = color === '#ffffff' ? 'default' : 'black-translucent';
 
     const applyMeta = () => {
       document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
-      const themeMeta = document.createElement('meta');
-      themeMeta.setAttribute('name', 'theme-color');
-      themeMeta.setAttribute('content', color);
-      document.head.appendChild(themeMeta);
+
+      const configs = [
+        { content: color },
+        { content: color, media: '(prefers-color-scheme: light)' },
+        { content: color, media: '(prefers-color-scheme: dark)' },
+      ];
+      configs.forEach(({ content, media }) => {
+        const meta = document.createElement('meta');
+        meta.setAttribute('name', 'theme-color');
+        meta.setAttribute('content', content);
+        if (media) meta.setAttribute('media', media);
+        document.head.appendChild(meta);
+      });
 
       const msMeta = document.querySelector('meta[name="msapplication-navbutton-color"]');
       if (msMeta) msMeta.setAttribute('content', color);
@@ -100,7 +118,7 @@ function useDynamicThemeColor(stage) {
     }
     applyMeta();
     return undefined;
-  }, [stage]);
+  }, [stage, activeTab]);
 }
 
 function AppContent() {
@@ -133,7 +151,7 @@ function AppContent() {
     isInboxOpen,
   };
 
-  useDynamicThemeColor(stage);
+  useDynamicThemeColor(stage, activeTab);
 
   // Track in-app tab history so Back returns cleanly to the exact previous tab
   useEffect(() => {
