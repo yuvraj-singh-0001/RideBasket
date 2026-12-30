@@ -1,155 +1,128 @@
 import React from 'react';
 import {
-  Bike,
+  ArrowRight,
+  Bell,
   ChevronDown,
-  MapPin,
-  Package,
-  ReceiptText,
-  Search,
-  ShoppingBasket,
+  Loader2,
   User,
-  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import BrandLogo from './BrandLogo';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home' },
-  { id: 'basket', label: 'Basket', icon: ShoppingBasket },
-  { id: 'rides', label: 'Rides', icon: Bike },
-  { id: 'parcel', label: 'Parcel', icon: Package },
-  { id: 'orders', label: 'Orders', icon: ReceiptText },
+  { id: 'services', label: 'Services' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'account', label: 'Account' },
 ];
 
 export default function DesktopNavbar() {
   const {
     activeTab,
     navigateTo,
+    openBooking,
     activeAddress,
+    isLocating,
     setIsLocationOpen,
-    searchQuery,
-    setSearchQuery,
-    cartCount,
-    cartSubtotal,
-    setIsCartOpen,
+    setIsInboxOpen,
+    unreadCount,
     activeOrdersCount,
     profile,
   } = useApp();
 
-  const handleSearchFocus = () => {
-    if (activeTab !== 'basket') navigateTo('basket');
-  };
+  const resolvedTab = activeTab === 'booking' ? 'services' : activeTab;
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-slate-200/80 bg-white/92 backdrop-blur-xl lg:block">
+    <header className="sticky top-0 z-40 hidden border-b border-slate-200/80 bg-white/95 backdrop-blur-xl lg:block">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6">
-        {/* Brand + Location */}
         <div className="flex shrink-0 items-center gap-5">
           <button
             type="button"
             onClick={() => navigateTo('home')}
-            className="text-left group transition-transform hover:scale-[1.02]"
+            className="text-left transition-transform hover:scale-[1.02]"
           >
-            <BrandLogo size="md" subtitle="Rides · Groceries · Parcel" />
+            <BrandLogo size="md" subtitle="Parcel · Courier · Trucks" />
           </button>
 
           <button
             type="button"
             onClick={() => setIsLocationOpen(true)}
-            className="flex max-w-[200px] items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2 text-left transition-colors hover:border-orange-300 hover:bg-orange-50/50"
+            className="flex max-w-[260px] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/90 px-3.5 py-2 text-left transition-colors hover:border-orange-300 hover:bg-orange-50/40"
           >
-            <MapPin className="h-4 w-4 shrink-0 text-[#FF5613]" />
+            {isLocating ? (
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#FF5613]" />
+            ) : (
+              <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
+                {activeAddress.isLive && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5613]/60" />
+                )}
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF5613]" />
+              </span>
+            )}
             <div className="min-w-0">
-              <div className="flex items-center gap-1 text-[11px] font-bold text-slate-900">
-                <span>{activeAddress.label}</span>
-                <span className="rounded bg-orange-100 px-1.5 py-0.2 text-[9px] font-bold text-orange-700">
-                  {activeAddress.eta}
-                </span>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {activeAddress.isLive ? 'Live GPS Location' : 'Pickup Location'}
               </div>
-              <p className="truncate text-[11px] text-slate-500">{activeAddress.title}</p>
+              <p className="truncate text-xs font-extrabold text-slate-900">
+                {isLocating ? 'Detecting live location...' : activeAddress.short || activeAddress.title}
+              </p>
             </div>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           </button>
         </div>
 
-        {/* Center Search */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onFocus={handleSearchFocus}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              if (activeTab !== 'basket') setActiveTab('basket');
-            }}
-            placeholder='Search "avocados", "milk", "sourdough"...'
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-2.5 pl-11 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-400 transition-all focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-500/10"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Nav Links */}
-        <nav className="flex shrink-0 items-center gap-1" aria-label="Primary Navigation">
+        <nav className="flex items-center gap-1" aria-label="Primary Navigation">
           {NAV_LINKS.map((link) => {
-            const isActive = activeTab === link.id;
+            const isActive = resolvedTab === link.id;
             return (
               <button
                 key={link.id}
                 type="button"
                 onClick={() => navigateTo(link.id)}
-                className={`relative flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all ${
+                className={`relative flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
                   isActive
-                    ? 'bg-orange-50 text-orange-700'
+                    ? 'bg-orange-50 text-[#FF5613]'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 {link.label}
                 {link.id === 'orders' && activeOrdersCount > 0 && (
-                  <span className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-[#FF5613] animate-pulse" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Actions: Profile & Cart */}
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
-            onClick={() => navigateTo('profile')}
-            className={`flex h-11 w-11 items-center justify-center rounded-2xl border transition-all ${
-              activeTab === 'profile'
-                ? 'border-[#FF5613] bg-orange-50 text-orange-700'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-            }`}
-            title={profile.name}
+            onClick={() => setIsInboxOpen(true)}
+            aria-label="Open Inbox"
+            className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/40"
           >
-            <User className="h-5 w-5" />
+            <Bell className="h-5 w-5" />
+            {unreadCount > 0 && (
+              <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-[#FF5613] ring-2 ring-white" />
+            )}
           </button>
 
           <button
             type="button"
-            onClick={() => setIsCartOpen(true)}
-            className="tap-scale flex items-center gap-2.5 rounded-2xl bg-[#FF5613] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-600/25 transition-colors hover:bg-[#ea4508]"
+            onClick={() => navigateTo('account')}
+            className="flex h-11 items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-bold text-slate-800 hover:border-slate-300"
           >
-            <div className="relative">
-              <ShoppingBasket className="h-5 w-5" />
-              {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-extrabold text-slate-950">
-                  {cartCount}
-                </span>
-              )}
-            </div>
-            <span>{cartCount > 0 ? `₹${cartSubtotal}` : 'Cart'}</span>
+            <User className="h-4 w-4 text-[#FF5613]" />
+            <span className="max-w-[100px] truncate">{profile.name.split(' ')[0]}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openBooking({ vehicleId: 'bike', mode: 'parcel' })}
+            className="tap-scale flex items-center gap-2 rounded-2xl bg-[#FF5613] px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-orange-600/25 transition-colors hover:bg-[#ea4508]"
+          >
+            <span>Send Parcel</span>
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </div>

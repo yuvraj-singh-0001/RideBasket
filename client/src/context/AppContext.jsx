@@ -1,40 +1,50 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
-import { PRODUCTS, PROMO_CODES } from '../data/catalog';
-import { SAVED_ADDRESSES } from '../data/places';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  DEFAULT_NOTIFICATIONS,
+  SAVED_ADDRESSES,
+} from '../data/logistics';
+import { fetchLiveAddress } from '../utils/liveLocation';
 
-const STORAGE_KEY = 'ridebasket_state_v1';
+const STORAGE_KEY = 'ridebasket_logistics_v2';
 
 const SEED_ORDERS = [
   {
-    id: 'RB-8421',
-    type: 'basket',
-    title: 'Fresh Basket Order',
-    subtitle: '3 items · Delivered in 9 min',
+    id: 'RB-5821',
+    type: 'parcel',
+    vehicleId: 'bike',
+    vehicleName: 'Bike',
+    vehicleImage: '/veh-bike.jpg',
+    title: 'Documents · Okhla Industrial Area',
+    pickupText: 'Sainik Farm, New Delhi',
+    dropText: 'Okhla Industrial Area, Phase 3',
+    parcelType: 'Documents',
+    distanceKm: 6.4,
     status: 'delivered',
     stepIndex: 3,
-    total: 382,
+    total: 88,
     payment: 'UPI',
-    addressLabel: 'Home · Indiranagar 100ft Rd',
+    driver: { name: 'Rohan Sharma', rating: 4.9, plate: 'DL 03 MQ 4821' },
+    otp: '4829',
     createdAt: Date.now() - 1000 * 60 * 60 * 5,
-    items: [
-      { id: 'p1', name: 'Organic Hass Avocados', qty: 1, price: 189, emoji: '🥑' },
-      { id: 'p5', name: 'A2 Full Cream Milk', qty: 1, price: 88, emoji: '🥛' },
-      { id: 'p10', name: 'Butter Croissants', qty: 1, price: 149, emoji: '🥐' },
-    ],
   },
   {
-    id: 'RD-3904',
-    type: 'ride',
-    title: 'RB Bike · MG Road Metro',
-    subtitle: 'Indiranagar 100ft Rd → MG Road Metro',
+    id: 'RB-4190',
+    type: 'truck',
+    vehicleId: 'truck',
+    vehicleName: 'Mini-Truck',
+    vehicleImage: '/veh-truck.jpg',
+    title: 'Shop Stock · Nehru Place Hub',
+    pickupText: 'Okhla Industrial Area',
+    dropText: 'Nehru Place Hub, New Delhi',
+    parcelType: 'Shop Stock',
+    distanceKm: 4.8,
     status: 'completed',
     stepIndex: 3,
-    total: 64,
-    payment: 'Wallet',
-    driver: { name: 'Rohan Sharma', rating: 4.9, plate: 'KA 03 MQ 4821' },
-    distanceKm: 4.6,
-    otp: '4829',
-    createdAt: Date.now() - 1000 * 60 * 60 * 26,
+    total: 462,
+    payment: 'UPI',
+    driver: { name: 'Vikram Patel', rating: 4.9, plate: 'HR 26 LP 3319' },
+    otp: '7314',
+    createdAt: Date.now() - 1000 * 60 * 60 * 30,
   },
 ];
 
@@ -53,55 +63,65 @@ const AppContext = createContext(null);
 export function AppProvider({ children }) {
   const saved = useMemo(() => loadSavedState(), []);
 
+  // Core navigation: 'home' | 'services' | 'orders' | 'account' | 'booking'
   const [activeTab, setActiveTab] = useState('home');
-  const [cart, setCart] = useState(() => saved?.cart || {});
-  const [promoCode, setPromoCode] = useState(() => saved?.promoCode || null);
-  const [tip, setTip] = useState(() => (typeof saved?.tip === 'number' ? saved.tip : 10));
-  const [selectedPayment, setSelectedPayment] = useState(() => saved?.selectedPayment || 'upi');
+  const [serviceMode, setServiceMode] = useState('parcel'); // 'parcel' | 'truck'
+  const [selectedVehicleId, setSelectedVehicleId] = useState('bike');
+  const [scheduleSlot, setScheduleSlot] = useState('now');
+  const [dropDraft, setDropDraft] = useState('');
+  const [promoDraft, setPromoDraft] = useState('FIRST20');
+
+  // Addresses & Live GPS
   const [addresses, setAddresses] = useState(() => saved?.addresses || SAVED_ADDRESSES);
-  const [activeAddressId, setActiveAddressId] = useState(() => saved?.activeAddressId || SAVED_ADDRESSES[0].id);
-  const [walletBalance, setWalletBalance] = useState(() => (typeof saved?.walletBalance === 'number' ? saved.walletBalance : 500));
-  const [orders, setOrders] = useState(() => saved?.orders || SEED_ORDERS);
-  const [profile, setProfile] = useState(() => saved?.profile || {
-    name: 'Deepak Kumar',
-    phone: '+91 98765 43210',
-    email: 'deepak@ridebasket.app',
+  const [activeAddress, setActiveAddress] = useState(() => saved?.activeAddress || {
+    id: 'default-loc',
+    label: 'Live',
+    short: 'Sainik Farm, New Delhi',
+    title: 'Sainik Farm',
+    detail: 'Block B, Sainik Farm, New Delhi',
+    isLive: false,
   });
+  const [isLocating, setIsLocating] = useState(false);
+  const [liveCoords, setLiveCoords] = useState(null);
+  const [gpsAttempted, setGpsAttempted] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [rideRoute, setRideRoute] = useState({ pickupId: 'loc1', dropId: 'loc3' });
+  // User data persisted
+  const [orders, setOrders] = useState(() => saved?.orders || SEED_ORDERS);
+  const [walletBalance, setWalletBalance] = useState(() =>
+    typeof saved?.walletBalance === 'number' ? saved.walletBalance : 500
+  );
+  const [profile, setProfile] = useState(() =>
+    saved?.profile || {
+      name: 'Deepak Kumar',
+      phone: '+91 98765 43210',
+      email: 'deepak@gmail.com',
+    }
+  );
+  const [notifications, setNotifications] = useState(DEFAULT_NOTIFICATIONS);
 
-  // Overlays / bottom sheets
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  // Overlays
   const [isLocationOpen, setIsLocationOpen] = useState(false);
-  const [activeProduct, setActiveProduct] = useState(null);
+  const [isInboxOpen, setIsInboxOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
 
-  // Persist user data
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          cart,
-          promoCode,
-          tip,
-          selectedPayment,
           addresses,
-          activeAddressId,
-          walletBalance,
+          activeAddress,
           orders,
+          walletBalance,
           profile,
         })
       );
     } catch {
-      // ignore storage quota errors
+      // ignore storage errors
     }
-  }, [cart, promoCode, tip, selectedPayment, addresses, activeAddressId, walletBalance, orders, profile]);
+  }, [addresses, activeAddress, orders, walletBalance, profile]);
 
-  // Capture PWA beforeinstallprompt so mobile users can install like a real app
   useEffect(() => {
     const handler = (e) => {
       e.preventDefault();
@@ -119,181 +139,111 @@ export function AppProvider({ children }) {
     }, 2600);
   }, []);
 
-  const activeAddress = useMemo(
-    () => addresses.find((a) => a.id === activeAddressId) || addresses[0],
-    [addresses, activeAddressId]
-  );
-
-  // Cart calculations
-  const cartItems = useMemo(() => {
-    return Object.entries(cart)
-      .filter(([, qty]) => qty > 0)
-      .map(([id, qty]) => {
-        const product = PRODUCTS.find((p) => p.id === id);
-        return product ? { ...product, qty } : null;
-      })
-      .filter(Boolean);
-  }, [cart]);
-
-  const cartCount = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.qty, 0),
-    [cartItems]
-  );
-
-  const cartSubtotal = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.price * item.qty, 0),
-    [cartItems]
-  );
-
-  const cartMrpTotal = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.mrp * item.qty, 0),
-    [cartItems]
-  );
-
-  const cartSavings = Math.max(0, cartMrpTotal - cartSubtotal);
-  const freeDeliveryThreshold = 199;
-  const activePromo = promoCode ? PROMO_CODES[promoCode] : null;
-  const rawDeliveryFee = cartSubtotal === 0 || cartSubtotal >= freeDeliveryThreshold ? 0 : 25;
-  const deliveryFee = activePromo?.type === 'delivery' ? 0 : rawDeliveryFee;
-  const handlingFee = cartSubtotal > 0 ? 5 : 0;
-
-  const promoDiscount = useMemo(() => {
-    if (!activePromo || cartSubtotal < activePromo.minOrder) return 0;
-    if (activePromo.type === 'flat') return activePromo.value;
-    if (activePromo.type === 'percent') {
-      return Math.min(Math.round((cartSubtotal * activePromo.value) / 100), activePromo.maxDiscount || 100);
-    }
-    return 0;
-  }, [activePromo, cartSubtotal]);
-
-  const cartTotal = Math.max(
-    0,
-    cartSubtotal + deliveryFee + handlingFee + (cartSubtotal > 0 ? tip : 0) - promoDiscount
-  );
-
-  const addToCart = useCallback((productId) => {
-    setCart((prev) => ({
-      ...prev,
-      [productId]: (prev[productId] || 0) + 1,
-    }));
-  }, []);
-
-  const decrementCart = useCallback((productId) => {
-    setCart((prev) => {
-      const nextQty = (prev[productId] || 0) - 1;
-      if (nextQty <= 0) {
-        const copy = { ...prev };
-        delete copy[productId];
-        return copy;
+  // Auto-fetch live GPS location + reverse geocode
+  const detectLiveLocation = useCallback(
+    async ({ silent = false } = {}) => {
+      setIsLocating(true);
+      try {
+        const result = await fetchLiveAddress();
+        const liveObj = {
+          id: 'live-gps',
+          label: 'Live GPS',
+          short: result.short,
+          title: result.title,
+          detail: result.detail,
+          isLive: true,
+        };
+        setActiveAddress(liveObj);
+        setLiveCoords(result.coords);
+        if (!silent) {
+          showToast(`Live location updated: ${result.short}`);
+        }
+        return liveObj;
+      } catch {
+        if (!silent) {
+          showToast('Enable location access to auto-detect your area', 'info');
+        }
+        return null;
+      } finally {
+        setIsLocating(false);
+        setGpsAttempted(true);
       }
-      return { ...prev, [productId]: nextQty };
-    });
+    },
+    [showToast]
+  );
+
+  // Live status simulation for active parcel/truck deliveries
+  useEffect(() => {
+    const hasActive = orders.some((o) => o.status === 'active');
+    if (!hasActive) return undefined;
+
+    const timer = setInterval(() => {
+      setOrders((prev) =>
+        prev.map((o) => {
+          if (o.status !== 'active') return o;
+          const nextStep = (o.stepIndex || 0) + 1;
+          if (nextStep >= 3) {
+            return { ...o, stepIndex: 3, status: 'delivered' };
+          }
+          return { ...o, stepIndex: nextStep };
+        })
+      );
+    }, 9000);
+
+    return () => clearInterval(timer);
+  }, [orders]);
+
+  const navigateTo = useCallback((tab, options = {}) => {
+    if (options.mode) setServiceMode(options.mode);
+    if (options.vehicleId) setSelectedVehicleId(options.vehicleId);
+    if (typeof options.dropText === 'string') setDropDraft(options.dropText);
+    if (options.promo) setPromoDraft(options.promo);
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const clearCart = useCallback(() => {
-    setCart({});
-    setPromoCode(null);
+  const openBooking = useCallback(({ vehicleId, dropText, mode, promo } = {}) => {
+    if (mode) setServiceMode(mode);
+    if (vehicleId) setSelectedVehicleId(vehicleId);
+    if (typeof dropText === 'string') setDropDraft(dropText);
+    if (promo) setPromoDraft(promo);
+    setActiveTab('booking');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const applyPromo = useCallback((rawCode) => {
-    const code = rawCode.trim().toUpperCase();
-    const promo = PROMO_CODES[code];
-    if (!promo) {
-      showToast('Invalid promo code. Try FIRST50 or RIDE10', 'error');
-      return false;
-    }
-    if (cartSubtotal < promo.minOrder) {
-      showToast(`Add ₹${promo.minOrder - cartSubtotal} more to use ${code}`, 'error');
-      return false;
-    }
-    setPromoCode(code);
-    showToast(`${code} applied successfully!`);
-    return true;
-  }, [cartSubtotal, showToast]);
+  const createOrder = useCallback(
+    (orderDetails) => {
+      if (orderDetails.payment === 'WALLET' && walletBalance >= orderDetails.total) {
+        setWalletBalance((prev) => Math.max(0, prev - orderDetails.total));
+      }
 
-  const removePromo = useCallback(() => {
-    setPromoCode(null);
-    showToast('Promo code removed', 'info');
-  }, [showToast]);
-
-  const placeBasketOrder = useCallback(() => {
-    if (cartItems.length === 0) return null;
-    if (selectedPayment === 'wallet' && walletBalance < cartTotal) {
-      showToast('Insufficient wallet balance. Top up or choose UPI.', 'error');
-      return null;
-    }
-    if (selectedPayment === 'wallet') {
-      setWalletBalance((prev) => Math.max(0, prev - cartTotal));
-    }
-
-    const orderId = `RB-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newOrder = {
-      id: orderId,
-      type: 'basket',
-      title: 'Express Basket Order',
-      subtitle: `${cartCount} ${cartCount === 1 ? 'item' : 'items'} · ETA 9 mins`,
-      status: 'active',
-      stepIndex: 0,
-      total: cartTotal,
-      payment: selectedPayment.toUpperCase(),
-      addressLabel: `${activeAddress.label} · ${activeAddress.title}`,
-      createdAt: Date.now(),
-      items: cartItems.map((item) => ({
-        id: item.id,
-        name: item.name,
-        qty: item.qty,
-        price: item.price,
-        emoji: item.emoji,
-      })),
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    setCart({});
-    setPromoCode(null);
-    setIsCartOpen(false);
-    setActiveTab('orders');
-    showToast(`Order ${orderId} confirmed! Arriving in 9 mins.`);
-    return newOrder;
-  }, [cartItems, cartCount, cartTotal, selectedPayment, walletBalance, activeAddress, showToast]);
-
-  const createRideOrder = useCallback((rideDetails) => {
-    let effectivePayment = rideDetails.payment;
-    if (rideDetails.payment === 'WALLET' && walletBalance < rideDetails.total) {
-      effectivePayment = 'UPI';
-      showToast('Low wallet balance. Switched to UPI.', 'info');
-    } else if (rideDetails.payment === 'WALLET') {
-      setWalletBalance((prev) => Math.max(0, prev - rideDetails.total));
-    }
-
-    const orderId = `RD-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newOrder = {
-      id: orderId,
-      type: 'ride',
-      ...rideDetails,
-      payment: effectivePayment,
-      status: 'active',
-      stepIndex: 0,
-      createdAt: Date.now(),
-    };
-    setOrders((prev) => [newOrder, ...prev]);
-    showToast(`${rideDetails.vehicleName} booked! Captain is on the way.`);
-    return newOrder;
-  }, [walletBalance, showToast]);
-
-  const createParcelOrder = useCallback((parcelDetails) => {
-    const orderId = `PK-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newOrder = {
-      id: orderId,
-      type: 'parcel',
-      ...parcelDetails,
-      status: 'active',
-      stepIndex: 0,
-      createdAt: Date.now(),
-    };
-    setOrders((prev) => [newOrder, ...prev]);
-    showToast(`Parcel ${orderId} scheduled for pickup!`);
-    return newOrder;
-  }, [showToast]);
+      const id = `RB-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newOrder = {
+        id,
+        ...orderDetails,
+        status: 'active',
+        stepIndex: 0,
+        createdAt: Date.now(),
+      };
+      setOrders((prev) => [newOrder, ...prev]);
+      setNotifications((prev) => [
+        {
+          id: `n-${Date.now()}`,
+          title: `${orderDetails.vehicleName} booked!`,
+          body: `Order ${id} · OTP ${orderDetails.otp} ready for pickup handover.`,
+          time: 'Just now',
+          unread: true,
+          tone: 'orange',
+        },
+        ...prev,
+      ]);
+      showToast(`${orderDetails.vehicleName} booked! Partner arriving soon.`);
+      setActiveTab('orders');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return newOrder;
+    },
+    [walletBalance, showToast]
+  );
 
   const updateOrderStatus = useCallback((orderId, status, stepIndex) => {
     setOrders((prev) =>
@@ -301,34 +251,56 @@ export function AppProvider({ children }) {
     );
   }, []);
 
-  const rateOrder = useCallback((orderId, rating) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, userRating: rating } : o))
-    );
-    showToast(`Thanks for rating ${rating}★!`);
-  }, [showToast]);
+  const rateOrder = useCallback(
+    (orderId, rating) => {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, userRating: rating } : o))
+      );
+      showToast(`Thanks for rating ${rating}★!`);
+    },
+    [showToast]
+  );
 
-  const addAddress = useCallback((address) => {
-    const newAddr = {
-      id: `addr-${Date.now()}`,
-      eta: '10 mins',
-      tag: address.label.toLowerCase(),
-      ...address,
-    };
-    setAddresses((prev) => [newAddr, ...prev]);
-    setActiveAddressId(newAddr.id);
-    setIsLocationOpen(false);
-    showToast(`Delivering to ${newAddr.label}`);
-  }, [showToast]);
+  const addAddress = useCallback(
+    (addr) => {
+      const item = {
+        id: `addr-${Date.now()}`,
+        icon: addr.label.toLowerCase() === 'home' ? 'home' : 'work',
+        short: addr.title,
+        ...addr,
+      };
+      setAddresses((prev) => [item, ...prev]);
+      setActiveAddress({ ...item, isLive: false });
+      setIsLocationOpen(false);
+      showToast(`Pickup set to ${item.short}`);
+    },
+    [showToast]
+  );
 
-  const topUpWallet = useCallback((amount) => {
-    setWalletBalance((prev) => prev + amount);
-    showToast(`₹${amount} added to RideBasket Wallet!`);
-  }, [showToast]);
+  const selectAddress = useCallback(
+    (addr) => {
+      setActiveAddress({ ...addr, isLive: false });
+      setIsLocationOpen(false);
+      showToast(`Pickup set to ${addr.short || addr.title}`);
+    },
+    [showToast]
+  );
+
+  const topUpWallet = useCallback(
+    (amount) => {
+      setWalletBalance((prev) => prev + amount);
+      showToast(`₹${amount} added to RideBasket Wallet!`);
+    },
+    [showToast]
+  );
+
+  const markAllRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+  }, []);
 
   const triggerInstallApp = useCallback(async () => {
     if (!deferredInstallPrompt) {
-      showToast('On mobile browser, tap Share / Menu → "Add to Home Screen"', 'info');
+      showToast('On phone browser, tap Menu / Share → "Add to Home Screen"', 'info');
       return;
     }
     deferredInstallPrompt.prompt();
@@ -339,105 +311,57 @@ export function AppProvider({ children }) {
     setDeferredInstallPrompt(null);
   }, [deferredInstallPrompt, showToast]);
 
-  // Smooth live progress simulation for active orders
-  useEffect(() => {
-    const hasActive = orders.some((o) => o.status === 'active');
-    if (!hasActive) return;
-
-    const timer = setInterval(() => {
-      setOrders((prev) =>
-        prev.map((o) => {
-          if (o.status !== 'active') return o;
-          const nextStep = (o.stepIndex || 0) + 1;
-          if (nextStep >= 3) {
-            return {
-              ...o,
-              stepIndex: 3,
-              status: o.type === 'ride' ? 'completed' : 'delivered',
-            };
-          }
-          return { ...o, stepIndex: nextStep };
-        })
-      );
-    }, 9000);
-
-    return () => clearInterval(timer);
-  }, [orders]);
-
   const activeOrdersCount = useMemo(
     () => orders.filter((o) => o.status === 'active').length,
     [orders]
   );
 
-  const navigateTo = useCallback((tab, options = {}) => {
-    setActiveTab(tab);
-    if (options.category) setSelectedCategory(options.category);
-    if (options.promo && !promoCode) setPromoCode(options.promo);
-    if (options.pickupId || options.dropId) {
-      setRideRoute((prev) => ({
-        pickupId: options.pickupId || prev.pickupId,
-        dropId: options.dropId || prev.dropId,
-      }));
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [promoCode]);
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => n.unread).length,
+    [notifications]
+  );
 
   const value = {
     activeTab,
     setActiveTab,
     navigateTo,
-    cart,
-    cartItems,
-    cartCount,
-    cartSubtotal,
-    cartSavings,
-    deliveryFee,
-    handlingFee,
-    freeDeliveryThreshold,
-    promoCode,
-    activePromo,
-    promoDiscount,
-    tip,
-    setTip,
-    cartTotal,
-    selectedPayment,
-    setSelectedPayment,
-    addToCart,
-    decrementCart,
-    clearCart,
-    applyPromo,
-    removePromo,
-    placeBasketOrder,
+    openBooking,
+    serviceMode,
+    setServiceMode,
+    selectedVehicleId,
+    setSelectedVehicleId,
+    scheduleSlot,
+    setScheduleSlot,
+    dropDraft,
+    setDropDraft,
+    promoDraft,
+    setPromoDraft,
     addresses,
     activeAddress,
-    activeAddressId,
-    setActiveAddressId,
+    selectAddress,
     addAddress,
-    walletBalance,
-    topUpWallet,
+    isLocating,
+    liveCoords,
+    gpsAttempted,
+    detectLiveLocation,
     orders,
     activeOrdersCount,
-    createRideOrder,
-    createParcelOrder,
+    createOrder,
     updateOrderStatus,
     rateOrder,
+    walletBalance,
+    topUpWallet,
     profile,
     setProfile,
-    searchQuery,
-    setSearchQuery,
-    selectedCategory,
-    setSelectedCategory,
-    rideRoute,
-    setRideRoute,
-    isCartOpen,
-    setIsCartOpen,
+    notifications,
+    unreadCount,
+    markAllRead,
     isLocationOpen,
     setIsLocationOpen,
-    activeProduct,
-    setActiveProduct,
+    isInboxOpen,
+    setIsInboxOpen,
     toasts,
     showToast,
-    canInstallApp: Boolean(deferredInstallPrompt),
     triggerInstallApp,
   };
 

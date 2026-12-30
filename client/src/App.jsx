@@ -1,40 +1,42 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import SplashScreen from './components/SplashScreen';
 import OnboardingScreen from './views/OnboardingScreen';
+import AuthScreen from './views/AuthScreen';
 import DesktopNavbar from './components/DesktopNavbar';
 import DesktopFooter from './components/DesktopFooter';
 import {
   MobileAppHeader,
   MobileBottomNav,
-  MobileFloatingCartBar,
 } from './components/MobileAppShell';
-import CartSheet from './components/CartSheet';
 import LocationSheet from './components/LocationSheet';
-import ProductDetailSheet from './components/ProductDetailSheet';
+import InboxSheet from './components/InboxSheet';
 import ToastStack from './components/ToastStack';
 import HomeView from './views/HomeView';
-import BasketView from './views/BasketView';
-import RidesView from './views/RidesView';
-import ParcelView from './views/ParcelView';
+import ServicesView from './views/ServicesView';
+import BookingView from './views/BookingView';
 import OrdersView from './views/OrdersView';
-import ProfileView from './views/ProfileView';
+import AccountView from './views/AccountView';
 
 function AppShell({ onReplaySplash }) {
-  const { activeTab } = useApp();
+  const { activeTab, detectLiveLocation } = useApp();
+
+  // Auto-fetch user's REAL live GPS location as soon as the main Home screen opens!
+  useEffect(() => {
+    detectLiveLocation({ silent: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const renderView = () => {
     switch (activeTab) {
-      case 'basket':
-        return <BasketView />;
-      case 'rides':
-        return <RidesView />;
-      case 'parcel':
-        return <ParcelView />;
+      case 'services':
+        return <ServicesView />;
+      case 'booking':
+        return <BookingView />;
       case 'orders':
         return <OrdersView />;
-      case 'profile':
-        return <ProfileView onReplaySplash={onReplaySplash} />;
+      case 'account':
+        return <AccountView onReplaySplash={onReplaySplash} />;
       case 'home':
       default:
         return <HomeView />;
@@ -42,38 +44,39 @@ function AppShell({ onReplaySplash }) {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f6f5f3] text-slate-900 lg:bg-slate-50 animate-pop-in">
-      {/* Desktop Website Top Navigation */}
+    <div className="flex min-h-dvh flex-col bg-white text-slate-900 lg:bg-slate-50 animate-pop-in">
+      {/* Desktop Logistics Website Navbar */}
       <DesktopNavbar />
 
-      {/* Mobile Native-App Top Header */}
+      {/* Mobile Native Parcel App Header */}
       <MobileAppHeader />
 
       {/* Main Content */}
-      <main className="flex-1 pb-32 lg:pb-0">{renderView()}</main>
+      <main className="flex-1 pb-24 lg:pb-0">{renderView()}</main>
 
-      {/* Desktop Website Footer */}
+      {/* Desktop Footer */}
       <DesktopFooter />
 
-      {/* Mobile Floating Mini-Cart & Bottom Navigation Bar */}
-      <MobileFloatingCartBar />
+      {/* Mobile 4-Tab Bottom Navigation Bar */}
       <MobileBottomNav />
 
-      {/* Adaptive Modals / Bottom Sheets */}
-      <CartSheet />
+      {/* Adaptive Modals / Drawers */}
       <LocationSheet />
-      <ProductDetailSheet />
-      <ToastStack />
+      <InboxSheet />
     </div>
   );
 }
 
 function useDynamicThemeColor(stage) {
   useEffect(() => {
-    const color = stage === 'playing' ? '#000000' : '#ffffff';
-    const statusBarStyle = color === '#000000' ? 'black-translucent' : 'default';
+    const color =
+      stage === 'playing'
+        ? '#000000'
+        : stage === 'auth'
+        ? '#110e0c'
+        : '#ffffff';
+    const statusBarStyle = color === '#ffffff' ? 'default' : 'black-translucent';
 
-    // Update Chrome/Android status & address bar color live (replace tag to force Chrome repaint)
     const applyMeta = () => {
       document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
       const themeMeta = document.createElement('meta');
@@ -92,7 +95,6 @@ function useDynamicThemeColor(stage) {
     };
 
     if (stage === 'revealing') {
-      // Wait briefly so status bar turns white right as the wave finishes sweeping up
       const t = setTimeout(applyMeta, 520);
       return () => clearTimeout(t);
     }
@@ -102,40 +104,159 @@ function useDynamicThemeColor(stage) {
 }
 
 function AppContent() {
-  // Flow: 'playing' (splash video) -> 'revealing' (LIVE onboarding expands directly inside corner circle!) -> 'onboarding' -> 'app'
+  // Flow: 'playing' (splash video) -> 'revealing' (LIVE onboarding) -> 'onboarding' -> 'auth' -> 'app'
   const [stage, setStage] = useState('playing');
   const [showSplash, setShowSplash] = useState(true);
+  const [lang, setLang] = useState('en');
+  const [authStep, setAuthStep] = useState('details');
+
+  const {
+    activeTab,
+    setActiveTab,
+    isLocationOpen,
+    setIsLocationOpen,
+    isInboxOpen,
+    setIsInboxOpen,
+    showToast,
+  } = useApp();
+
+  // Keep latest state inside ref so the single popstate listener always sees fresh state
+  const stateRef = useRef({});
+  const tabHistoryRef = useRef(['home']);
+  const lastBackPressRef = useRef(0);
+
+  stateRef.current = {
+    stage,
+    authStep,
+    activeTab,
+    isLocationOpen,
+    isInboxOpen,
+  };
 
   useDynamicThemeColor(stage);
 
-  const handleRevealStart = () => {
-    setStage('revealing');
-  };
+  // Track in-app tab history so Back returns cleanly to the exact previous tab
+  useEffect(() => {
+    if (stage !== 'app') return;
+    const hist = tabHistoryRef.current;
+    if (hist[hist.length - 1] !== activeTab) {
+      if (activeTab === 'home') {
+        tabHistoryRef.current = ['home'];
+      } else {
+        tabHistoryRef.current = [...hist.slice(-8), activeTab];
+      }
+    }
+  }, [activeTab, stage]);
 
-  const handleSplashFinish = () => {
+  // ========== Native Android/iOS Hardware Back Button Handler ==========
+  useEffect(() => {
+    // Push one guard history entry so pressing hardware Back triggers popstate instead of closing the app!
+    if (!window.history.state || !window.history.state.__rbGuard) {
+      window.history.replaceState({ __rbBase: true }, '');
+      window.history.pushState({ __rbGuard: true }, '');
+    }
+
+    const handlePopState = () => {
+      const s = stateRef.current;
+
+      // Ignore back presses while splash video is playing (keep user in app!)
+      if (s.stage === 'playing' || s.stage === 'revealing') {
+        window.history.pushState({ __rbGuard: true }, '');
+        return;
+      }
+
+      // 1. Close open drawers / sheets first (just like native Android apps!)
+      if (s.isLocationOpen) {
+        setIsLocationOpen(false);
+        window.history.pushState({ __rbGuard: true }, '');
+        return;
+      }
+      if (s.isInboxOpen) {
+        setIsInboxOpen(false);
+        window.history.pushState({ __rbGuard: true }, '');
+        return;
+      }
+
+      // 2. Auth OTP step -> step back to details form
+      if (s.stage === 'auth' && s.authStep === 'otp') {
+        setAuthStep('details');
+        window.history.pushState({ __rbGuard: true }, '');
+        return;
+      }
+
+      // 3. Auth details step -> step back to Onboarding screen
+      if (s.stage === 'auth') {
+        setStage('onboarding');
+        window.history.pushState({ __rbGuard: true }, '');
+        return;
+      }
+
+      // 4. Inside main app: pop previous tab cleanly back to Home
+      if (s.stage === 'app' && s.activeTab !== 'home') {
+        const hist = tabHistoryRef.current;
+        if (hist.length > 1) {
+          hist.pop();
+          const prevTab = hist[hist.length - 1] || 'home';
+          setActiveTab(prevTab);
+        } else {
+          setActiveTab('home');
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.history.pushState({ __rbGuard: true }, '');
+        return;
+      }
+
+      // 5. At root screen (Home or Onboarding): require double-back within 2.2s to exit!
+      const now = Date.now();
+      if (now - lastBackPressRef.current < 2200) {
+        // Allow actual exit on deliberate second back press
+        window.history.back();
+        return;
+      }
+      lastBackPressRef.current = now;
+      showToast('Press back again to exit RideBasket', 'info');
+      window.history.pushState({ __rbGuard: true }, '');
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [setActiveTab, setIsInboxOpen, setIsLocationOpen, showToast]);
+
+  const handleRevealStart = useCallback(() => {
+    setStage('revealing');
+  }, []);
+
+  const handleSplashFinish = useCallback(() => {
     setShowSplash(false);
     setStage('onboarding');
-  };
+  }, []);
 
-  const handleGetStarted = () => {
+  const handleGetStarted = useCallback(() => {
+    setAuthStep('details');
+    setStage('auth');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  const handleAuthComplete = useCallback(() => {
+    tabHistoryRef.current = ['home'];
+    setActiveTab('home');
     setStage('app');
     window.scrollTo({ top: 0, behavior: 'instant' });
-  };
+  }, [setActiveTab]);
 
-  const handleReplaySplash = () => {
+  const handleReplaySplash = useCallback(() => {
     setStage('playing');
     setShowSplash(true);
-  };
+  }, []);
 
   const showOnboarding = stage === 'playing' || stage === 'revealing' || stage === 'onboarding';
 
   return (
     <div
       className={`min-h-dvh ${
-        stage === 'app' ? 'bg-[#f6f5f3] lg:bg-slate-50' : stage === 'playing' ? 'bg-black' : 'bg-white lg:bg-[#f6f5f3]'
+        stage === 'app' ? 'bg-white lg:bg-slate-50' : stage === 'playing' ? 'bg-black' : stage === 'auth' ? 'bg-[#110e0c] lg:bg-[#f6f5f3]' : 'bg-white lg:bg-[#f6f5f3]'
       }`}
     >
-      {/* Keep Onboarding pre-mounted hidden underneath while video plays, then expand it LIVE at z-50 with overflow-hidden (no Android clip-path bug!) */}
       {showOnboarding && (
         <div
           className={
@@ -148,10 +269,23 @@ function AppContent() {
           style={stage === 'revealing' ? { willChange: 'clip-path' } : undefined}
         >
           <OnboardingScreen
+            lang={lang}
+            onChangeLang={setLang}
             onGetStarted={handleGetStarted}
             className={stage === 'revealing' ? 'animate-live-page-settle' : ''}
           />
         </div>
+      )}
+
+      {stage === 'auth' && (
+        <AuthScreen
+          lang={lang}
+          onChangeLang={setLang}
+          step={authStep}
+          onStepChange={setAuthStep}
+          onBack={() => setStage('onboarding')}
+          onComplete={handleAuthComplete}
+        />
       )}
 
       {showSplash && (
@@ -162,6 +296,8 @@ function AppContent() {
       )}
 
       {stage === 'app' && <AppShell onReplaySplash={handleReplaySplash} />}
+
+      {stage !== 'playing' && stage !== 'revealing' && <ToastStack />}
     </div>
   );
 }

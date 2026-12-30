@@ -44,8 +44,10 @@ const DOT_SLOTS = [
   { left: 38, width: 26, dotLeft: 48 },
 ];
 
-export default function OnboardingScreen({ onGetStarted, className = '' }) {
-  const [lang, setLang] = useState('en');
+export default function OnboardingScreen({ onGetStarted, lang: controlledLang, onChangeLang, className = '' }) {
+  const [localLang, setLocalLang] = useState('en');
+  const lang = controlledLang || localLang;
+  const setLang = onChangeLang || setLocalLang;
   const [activeSlide, setActiveSlide] = useState(0);
   const [wormStyle, setWormStyle] = useState({
     left: DOT_SLOTS[0].left,

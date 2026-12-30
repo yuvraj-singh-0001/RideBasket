@@ -1,5 +1,5 @@
 import React from 'react';
-import { CITY_LOCATIONS } from '../data/places';
+import { CITY_LOCATIONS } from '../data/logistics';
 
 export default function RouteMap({ pickup, drop, vehicleEmoji = '🛵', isLive = false, className = '' }) {
   const from = pickup || CITY_LOCATIONS[0];
