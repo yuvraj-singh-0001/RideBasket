@@ -79,6 +79,7 @@ export function AppProvider({ children }) {
     weight: '5 – 20 kg',
     fragile: true,
   });
+  const [pendingBooking, setPendingBooking] = useState(null);
   const [promoDraft, setPromoDraft] = useState('FIRST20');
   const [bookingReceiver, setBookingReceiver] = useState(() => saved?.bookingReceiver || {
     name: '',
@@ -231,7 +232,7 @@ export function AppProvider({ children }) {
   }, []);
 
   const createOrder = useCallback(
-    (orderDetails) => {
+    (orderDetails, { redirect = true } = {}) => {
       if (orderDetails.payment === 'WALLET' && walletBalance >= orderDetails.total) {
         setWalletBalance((prev) => Math.max(0, prev - orderDetails.total));
       }
@@ -256,9 +257,11 @@ export function AppProvider({ children }) {
         },
         ...prev,
       ]);
-      showToast(`${orderDetails.vehicleName} booked! Partner arriving soon.`);
-      setActiveTab('orders');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (redirect) {
+        showToast(`${orderDetails.vehicleName} booked! Partner arriving soon.`);
+        setActiveTab('orders');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       return newOrder;
     },
     [walletBalance, showToast]
@@ -373,6 +376,8 @@ export function AppProvider({ children }) {
     setDropCoords,
     bookingPackage,
     setBookingPackage,
+    pendingBooking,
+    setPendingBooking,
     promoDraft,
     setPromoDraft,
     bookingReceiver,

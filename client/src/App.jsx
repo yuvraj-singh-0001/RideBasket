@@ -16,6 +16,7 @@ import HomeView from './views/HomeView';
 import PlanDeliveryView from './views/PlanDeliveryView';
 import PackageDetailsView from './views/PackageDetailsView';
 import ChooseVehicleView from './views/ChooseVehicleView';
+import MatchingPartnerView from './views/MatchingPartnerView';
 import ServicesView from './views/ServicesView';
 import BookingView from './views/BookingView';
 import OrdersView from './views/OrdersView';
@@ -40,6 +41,8 @@ function AppShell({ onReplaySplash }) {
         return <ServicesView />;
       case 'booking':
         return <ChooseVehicleView />;
+      case 'matching':
+        return <MatchingPartnerView />;
       case 'orders':
         return <OrdersView />;
       case 'account':
@@ -51,7 +54,10 @@ function AppShell({ onReplaySplash }) {
   };
 
   const isFullScreenMobile =
-    activeTab === 'plan' || activeTab === 'package' || activeTab === 'booking';
+    activeTab === 'plan' ||
+    activeTab === 'package' ||
+    activeTab === 'booking' ||
+    activeTab === 'matching';
 
   return (
     <>

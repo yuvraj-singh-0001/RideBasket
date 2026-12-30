@@ -41,7 +41,7 @@ export default function ChooseVehicleView() {
     scheduleSlot,
     setScheduleSlot,
     walletBalance,
-    createOrder,
+    setPendingBooking,
     navigateTo,
     showToast,
   } = useApp();
@@ -112,29 +112,20 @@ export default function ChooseVehicleView() {
   const handleConfirmBooking = () => {
     if (isConfirming) return;
     setIsConfirming(true);
+    setPendingBooking({
+      vehicleId: activeVehicle.id,
+      pickupText: pickupDraft || activeAddress?.short || activeAddress?.title || 'Sainik Farm',
+      dropText: dropDraft || 'Connaught Place',
+      distanceKm: routeMetrics.km,
+      durationMin: routeMetrics.durationMin,
+      total: activeFare,
+      payment: paymentMode,
+      scheduleLabel: currentSchedule.label,
+    });
     setTimeout(() => {
-      const driver = DRIVERS[Math.floor(Math.random() * DRIVERS.length)];
-      const otp = String(Math.floor(1000 + Math.random() * 9000));
-      createOrder({
-        type: activeVehicle.category,
-        vehicleId: activeVehicle.id,
-        vehicleName: activeVehicle.name,
-        vehicleImage: activeVehicle.image,
-        title: `${bookingPackage?.categoryLabel || 'Parcel'} · ${dropShort}`,
-        pickupText: pickupDraft || activeAddress?.short || activeAddress?.title || 'Pickup',
-        dropText: dropDraft || 'Drop location',
-        receiverName: bookingReceiver?.name || 'Receiver',
-        receiverPhone: bookingReceiver?.phone || '+91 98765 00112',
-        parcelType: bookingPackage?.categoryLabel || 'Parcel',
-        scheduleLabel: currentSchedule.label,
-        distanceKm: routeMetrics.km,
-        total: activeFare,
-        payment: paymentMode,
-        driver,
-        otp,
-      });
       setIsConfirming(false);
-    }, 650);
+      navigateTo('matching');
+    }, 350);
   };
 
   return (
