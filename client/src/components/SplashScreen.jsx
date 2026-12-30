@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export default function SplashScreen({ onRevealApp, onFinish }) {
+export default function SplashScreen({ onRevealStart, onFinish }) {
   const videoRef = useRef(null);
   const startedRef = useRef(false);
-  // 'playing' -> 'revealing' (one-way corner wave expands out and reveals the live app directly inside it!)
+  // 'playing' -> 'revealing' (2 soft circular rims lead the LIVE page expanding directly out from bottom-left!)
   const [phase, setPhase] = useState('playing');
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -14,17 +14,17 @@ export default function SplashScreen({ onRevealApp, onFinish }) {
     timersRef.current = [];
   };
 
-  const triggerReveal = () => {
+  const triggerSpread = () => {
     if (startedRef.current) return;
     startedRef.current = true;
     setPhase('revealing');
-    onRevealApp?.();
+    onRevealStart?.();
 
-    // Unmount video & leading rims cleanly after the one-way corner expansion covers 100% of viewport
+    // Unmount video & leading rims cleanly after the live page circle reaches 160vmax (full coverage)
     timersRef.current.push(
       setTimeout(() => {
         onFinish?.();
-      }, 1220)
+      }, 1160)
     );
   };
 
@@ -46,13 +46,13 @@ export default function SplashScreen({ onRevealApp, onFinish }) {
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
           setVideoFailed(true);
-          timersRef.current.push(setTimeout(triggerReveal, 1400));
+          timersRef.current.push(setTimeout(triggerSpread, 1400));
         });
       }
     }
 
     // Safety cap if browser delays the video ended event
-    timersRef.current.push(setTimeout(triggerReveal, 7400));
+    timersRef.current.push(setTimeout(triggerSpread, 7400));
   }, []);
 
   const handleTimeUpdate = () => {
@@ -62,19 +62,19 @@ export default function SplashScreen({ onRevealApp, onFinish }) {
       setIsVideoReady(true);
     }
     if (video.duration - video.currentTime <= 0.22 && phase === 'playing') {
-      triggerReveal();
+      triggerSpread();
     }
   };
 
   return (
     <div
-      className={`fixed inset-0 z-40 overflow-hidden bg-black ${
+      className={`fixed inset-0 z-30 overflow-hidden bg-black ${
         phase === 'revealing' ? 'pointer-events-none' : ''
       }`}
       role="dialog"
       aria-label="RideBasket Launch"
     >
-      {/* Pure black splash video layer underneath the expanding corner reveal */}
+      {/* Pure black splash video layer underneath */}
       <div
         className={`flex h-full w-full items-center justify-center bg-black ${
           phase === 'revealing' ? 'animate-wave-video-hold' : ''
@@ -90,10 +90,10 @@ export default function SplashScreen({ onRevealApp, onFinish }) {
             preload="auto"
             onPlaying={() => setIsVideoReady(true)}
             onTimeUpdate={handleTimeUpdate}
-            onEnded={triggerReveal}
+            onEnded={triggerSpread}
             onError={() => {
               setVideoFailed(true);
-              timersRef.current.push(setTimeout(triggerReveal, 1200));
+              timersRef.current.push(setTimeout(triggerSpread, 1200));
             }}
             className={`h-full w-full bg-black object-cover transition-opacity duration-100 lg:w-auto lg:max-w-[460px] lg:object-contain ${
               isVideoReady ? 'opacity-100' : 'opacity-0'
@@ -101,7 +101,7 @@ export default function SplashScreen({ onRevealApp, onFinish }) {
           />
         ) : (
           <div
-            onClick={triggerReveal}
+            onClick={triggerSpread}
             className="flex h-full w-full cursor-pointer items-center justify-center bg-black"
           >
             <img
@@ -113,23 +113,23 @@ export default function SplashScreen({ onRevealApp, onFinish }) {
         )}
       </div>
 
-      {/* Subtle one-way leading rims sweeping ahead of the live app — never retract */}
+      {/* Leading soft circular rims (NO white solid pause — live page expands RIGHT BEHIND these at z-50!) */}
       {phase === 'revealing' && (
         <>
           <div
-            className="fixed inset-0 animate-wave-rim-dark"
+            className="pointer-events-none fixed bottom-0 left-0 z-40 h-[320vmax] w-[320vmax] rounded-full animate-corner-spread-dark"
             style={{
               background:
-                'linear-gradient(135deg, #1b1512 0%, #2b1d16 55%, #14100e 100%)',
-              willChange: 'clip-path',
+                'radial-gradient(circle at 50% 50%, #241913 0%, #191310 65%, #120e0c 100%)',
+              willChange: 'transform',
             }}
           />
           <div
-            className="fixed inset-0 animate-wave-rim-warm"
+            className="pointer-events-none fixed bottom-0 left-0 z-40 h-[320vmax] w-[320vmax] rounded-full animate-corner-spread-warm"
             style={{
               background:
-                'linear-gradient(135deg, #7c351c 0%, #a54b29 50%, #5c2715 100%)',
-              willChange: 'clip-path',
+                'radial-gradient(circle at 50% 50%, #a24a27 0%, #7f361b 55%, #552312 100%)',
+              willChange: 'transform',
             }}
           />
         </>
