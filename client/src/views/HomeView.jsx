@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   Calendar,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
@@ -25,6 +26,10 @@ import {
 import { useApp } from '../context/AppContext';
 import RouteMap from '../components/RouteMap';
 import PromoCarousel from '../components/PromoCarousel';
+import DesktopPromoCarousel from '../components/DesktopPromoCarousel';
+import DesktopHowItWorks from '../components/DesktopHowItWorks';
+import DesktopContactSection from '../components/DesktopContactSection';
+import DesktopAppDownloadStrip from '../components/DesktopAppDownloadStrip';
 
 export default function HomeView() {
   const {
@@ -344,177 +349,232 @@ export default function HomeView() {
       </div>
 
       {/* ================= DESKTOP LOGISTICS WEBSITE (>= lg) ================= */}
-      <div className="mx-auto hidden max-w-7xl space-y-14 px-6 pt-8 lg:block">
-        {/* Split Hero with Live Fare Estimator */}
-        <section className="grid grid-cols-12 items-stretch gap-8">
-          <div className="col-span-7 flex flex-col justify-between rounded-[2rem] border border-slate-200/80 bg-white p-10 shadow-sm">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-xs font-bold text-[#FF5613]">
-                <Truck className="h-3.5 w-3.5" />
-                Live Pickup · {activeAddress.short || activeAddress.title}
-              </span>
-
-              <h1 className="mt-5 text-5xl font-extrabold leading-[1.08] tracking-tight text-slate-950">
-                Send parcels &amp; cargo
-                <br />
-                in <span className="text-[#FF5613]">minutes.</span>
-              </h1>
-
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
-                Book Bike couriers, EV Scooters, 3-Wheeler cargo autos &amp; Mini-Trucks with
-                live GPS pickup, OTP-verified handover, and upfront fares.
-              </p>
+      <div className="hidden lg:block">
+        <div className="mx-auto max-w-7xl space-y-16 px-6 pt-10">
+        {/* Clean Open Editorial SEO Hero (No heavy boxes, no fake clipped map!) */}
+        <section
+          aria-labelledby="hero-heading"
+          className="grid grid-cols-12 items-center gap-12 py-6"
+        >
+          {/* Left SEO Copy & Actions */}
+          <div className="col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-orange-200/80 bg-orange-50/90 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#FF5613]">
+              <span className="h-2 w-2 rounded-full bg-[#FF5613]" />
+              Fast • Safe • Smart Logistics
             </div>
 
-            {/* Instant Fare Estimator */}
-            <div className="mt-8 space-y-3 rounded-3xl border border-slate-200 bg-slate-50/90 p-5">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setServiceMode('parcel')}
-                  className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${
-                    serviceMode === 'parcel'
-                      ? 'bg-[#110e0c] text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  Send Parcel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setServiceMode('truck')}
-                  className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${
-                    serviceMode === 'truck'
-                      ? 'bg-[#FF5613] text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  Book Truck
-                </button>
-              </div>
+            <h1
+              id="hero-heading"
+              className="text-[3.5rem] font-extrabold leading-[1.06] tracking-tight text-slate-950 xl:text-[4rem]"
+            >
+              Send parcels, couriers
+              <br />
+              &amp; cargo <span className="text-[#FF5613]">in minutes.</span>
+            </h1>
 
-              <div className="grid grid-cols-12 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsLocationOpen(true)}
-                  className="col-span-6 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left text-sm font-semibold text-slate-800 hover:border-orange-300"
-                >
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FF5613]" />
-                  <span className="truncate">{activeAddress.short || activeAddress.title}</span>
-                </button>
-                <div className="col-span-6 relative">
-                  <Navigation className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                  <select
-                    value={dropId}
-                    onChange={(e) => setDropId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm font-semibold text-slate-800 focus:border-[#FF5613] focus:outline-none"
-                  >
-                    {CITY_LOCATIONS.map((loc) => (
-                      <option key={loc.id} value={loc.id}>
-                        {loc.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+            <p className="max-w-xl text-lg font-medium leading-relaxed text-slate-600">
+              RideBasket is India&apos;s on-demand delivery platform for urgent documents,
+              tiffin boxes, wholesale cartons, and home shifting. Book verified{' '}
+              <strong className="font-bold text-slate-900">
+                Bikes, EV Scooters, 3-Wheelers &amp; Mini-Trucks
+              </strong>{' '}
+              with live GPS tracking, OTP-verified handover, and transparent upfront fares.
+            </p>
 
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-4 text-xs font-bold text-slate-600">
-                  <span>{estKm} km est.</span>
-                  <span>Bike ~₹{Math.round(39 + estKm * 11)}</span>
-                  <span>Mini-Truck ~₹{Math.round(299 + estKm * 34)}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openBooking({
-                      mode: serviceMode,
-                      vehicleId: serviceMode === 'truck' ? 'truck' : 'bike',
-                      dropText: dropLoc.detail,
-                    })
-                  }
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5613] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#ea4508]"
-                >
-                  Book Now <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
+            {/* Primary & Secondary Actions */}
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <button
+                type="button"
+                onClick={() => navigateTo('plan', { mode: 'parcel' })}
+                className="tap-scale inline-flex items-center gap-2 rounded-2xl bg-[#FF5613] px-7 py-3.5 text-sm font-extrabold text-white shadow-[0_14px_30px_rgba(255,86,19,0.28)] transition-all hover:bg-[#ea4508]"
+              >
+                <span>Send a Parcel</span>
+                <ArrowRight className="h-4 w-4 stroke-[2.6]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('plan', { mode: 'truck' })}
+                className="tap-scale inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-7 py-3.5 text-sm font-extrabold text-slate-900 transition-colors hover:border-slate-900 hover:bg-slate-50"
+              >
+                <Truck className="h-4 w-4 text-[#FF5613]" />
+                <span>Book a Truck</span>
+              </button>
             </div>
 
-            <div className="mt-7 grid grid-cols-3 gap-6 border-t border-slate-100 pt-6">
+            {/* Clean Inline Trust Metrics */}
+            <div className="flex flex-wrap items-center gap-10 border-t border-slate-200/80 pt-6">
               <div>
-                <div className="text-2xl font-extrabold text-slate-900">30 min</div>
+                <div className="text-2xl font-extrabold tracking-tight text-slate-950">30 min</div>
                 <div className="text-xs font-medium text-slate-500">Avg. parcel delivery</div>
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-slate-900">10,000+</div>
-                <div className="text-xs font-medium text-slate-500">Businesses trust us</div>
+                <div className="text-2xl font-extrabold tracking-tight text-slate-950">10,000+</div>
+                <div className="text-xs font-medium text-slate-500">Businesses &amp; senders</div>
               </div>
               <div>
-                <div className="flex items-center gap-1 text-2xl font-extrabold text-slate-900">
+                <div className="flex items-center gap-1 text-2xl font-extrabold tracking-tight text-slate-950">
                   4.9 <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
                 </div>
-                <div className="text-xs font-medium text-slate-500">Verified OTP deliveries</div>
+                <div className="text-xs font-medium text-slate-500">OTP-verified ratings</div>
+              </div>
+              <div>
+                <div className="text-2xl font-extrabold tracking-tight text-[#FF5613]">20 kg–3.5T</div>
+                <div className="text-xs font-medium text-slate-500">Complete fleet range</div>
               </div>
             </div>
           </div>
 
-          <div className="col-span-5 flex flex-col gap-5">
-            <RouteMap pickup={pickupLoc} drop={dropLoc} vehicleEmoji="🏍️" className="h-64 w-full shadow-sm" />
-
-            {/* Desktop Auto-Sliding Promo Carousel */}
-            <PromoCarousel tall />
+          {/* Right Open Seamless Illustration */}
+          <div className="col-span-5 flex items-center justify-center">
+            <img
+              src="/onboarding-logistics.jpg"
+              alt="RideBasket delivery EV scooter, parcel boxes and mini-truck illustration"
+              className="w-full max-w-[520px] object-contain mix-blend-multiply select-none"
+              draggable={false}
+            />
           </div>
         </section>
 
-        {/* Choose Vehicle 4-Column Desktop Showcase */}
-        <section className="space-y-5">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+        {/* Modern Desktop Fleet Showcase (Choose your vehicle) */}
+        <section
+          aria-labelledby="fleet-heading"
+          className="space-y-8"
+        >
+          {/* Centered Section Header + Proper Subheading + Mode Switcher */}
+          <div className="flex flex-col items-center gap-4 text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#FF5613] ring-1 ring-orange-200/70">
+              Our Fleet
+            </span>
+            <div className="max-w-2xl space-y-2">
+              <h2
+                id="fleet-heading"
+                className="text-4xl font-extrabold tracking-tight text-slate-950"
+              >
                 Choose your vehicle
               </h2>
-              <p className="text-sm text-slate-500">From urgent envelopes to 1,200 kg house shifting</p>
+              <p className="text-[15px] font-medium leading-relaxed text-slate-500">
+                From urgent documents and everyday parcels to wholesale cartons and full house
+                shifting — pick the exact vehicle size with upfront fares and zero hidden charges.
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigateTo('services')}
-              className="inline-flex items-center gap-1 text-sm font-bold text-[#FF5613]"
-            >
-              Compare all rates <ArrowRight className="h-4 w-4" />
-            </button>
+
+            <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+              {[
+                { id: 'parcel', label: 'Parcel & Couriers' },
+                { id: 'truck', label: 'Loading Trucks' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setServiceMode(tab.id)}
+                  className={`tap-scale rounded-xl px-5 py-2 text-xs font-extrabold transition-all ${
+                    serviceMode === tab.id
+                      ? 'bg-[#110e0c] text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div key={serviceMode} className="grid grid-cols-4 gap-5 animate-slide-text-in">
+          {/* Modern Elevated Vehicle Cards */}
+          <div key={serviceMode} className="grid grid-cols-4 gap-6 animate-slide-text-in">
             {visibleVehicles.map((veh) => (
-              <button
+              <div
                 key={veh.id}
-                type="button"
                 onClick={() => openBooking({ vehicleId: veh.id, mode: veh.category })}
-                className="group relative flex flex-col items-start rounded-3xl border border-slate-200/80 bg-white p-5 text-left transition-all hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) =>
+                  e.key === 'Enter' && openBooking({ vehicleId: veh.id, mode: veh.category })
+                }
+                className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-300/90 hover:shadow-[0_22px_50px_rgba(255,86,19,0.12)]"
               >
+                {/* Top badge */}
                 {veh.badge && (
-                  <span className="absolute top-4 right-4 rounded-full bg-[#FF5613] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                  <span className="absolute top-4 right-4 z-10 rounded-full bg-[#FF5613] px-2.5 py-1 text-[9.5px] font-extrabold tracking-wide text-white shadow-[0_4px_12px_rgba(255,86,19,0.3)]">
                     {veh.badge}
                   </span>
                 )}
-                <div className="flex h-36 w-full items-center justify-center rounded-2xl bg-[#f6f7f9] p-3">
+
+                {/* Vehicle Studio Stage */}
+                <div className="relative flex h-40 w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#f8f8fa] to-[#f1f2f5] p-4 transition-colors group-hover:from-[#fff7f2] group-hover:to-[#ffefe5]">
                   <img
                     src={veh.image}
-                    alt={veh.name}
-                    className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                    alt={`${veh.name} — ${veh.capacity} delivery vehicle`}
+                    className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                   />
                 </div>
-                <h3 className="mt-4 text-lg font-extrabold text-slate-900">{veh.name}</h3>
-                <p className="mt-0.5 text-xs text-slate-500">{veh.tagline}</p>
-                <div className="mt-3 flex w-full items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold">
-                  <span className="text-slate-600">{veh.capacity}</span>
-                  <span className="text-[#FF5613]">From ₹{veh.baseFare}</span>
+
+                {/* Title & Tagline */}
+                <div className="mt-4 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-extrabold tracking-tight text-slate-950">
+                      {veh.name}
+                    </h3>
+                    <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                      {veh.etaMin} min ETA
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                    {veh.tagline}
+                  </p>
+
+                  {/* Spec Chips */}
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <span className="rounded-lg border border-slate-100 bg-slate-50 px-2 py-1 text-[10.5px] font-bold text-slate-700">
+                      {veh.capacity}
+                    </span>
+                    <span className="rounded-lg border border-slate-100 bg-slate-50 px-2 py-1 text-[10.5px] font-bold text-slate-500">
+                      {veh.size}
+                    </span>
+                  </div>
                 </div>
-              </button>
+
+                {/* Pricing + Modern CTA Footer */}
+                <div className="mt-4 flex items-end justify-between gap-2 border-t border-slate-100 pt-4">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Starts at
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-xl font-extrabold tracking-tight text-slate-950">
+                        ₹{veh.baseFare}
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        + ₹{veh.perKm}/km
+                      </span>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1 rounded-xl bg-[#110e0c] px-3.5 py-2 text-xs font-extrabold text-white transition-colors group-hover:bg-[#FF5613]">
+                    Book
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </div>
             ))}
           </div>
-        </section>
 
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => navigateTo('services')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-800 shadow-xs transition-colors hover:border-orange-300 hover:text-[#FF5613]"
+            >
+              View all 6 vehicles &amp; rate card <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </section>
+        </div>
+
+        {/* True Edge-to-Edge Full-Width Sliding Desktop Promo Carousel (Strictly Desktop >= lg) */}
+        <DesktopPromoCarousel />
+
+        <div className="mx-auto max-w-7xl space-y-16 px-6 pt-14 pb-8">
         {/* Guarantee Strip */}
         <section className="grid grid-cols-3 gap-6">
           {[
@@ -536,6 +596,229 @@ export default function HomeView() {
             );
           })}
         </section>
+
+        {/* SEO-Friendly Open Editorial About RideBasket Section (No Card Box · Desktop Only) */}
+        <section
+          aria-labelledby="about-ridebasket-heading"
+          className="border-t border-slate-200/80 pt-16"
+        >
+          <div className="grid grid-cols-12 items-center gap-14">
+            <div className="col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#FF5613]">
+                <span className="h-1.5 w-6 rounded-full bg-[#FF5613]" />
+                About RideBasket
+              </div>
+
+              <h2
+                id="about-ridebasket-heading"
+                className="text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-950 xl:text-[2.75rem]"
+              >
+                Built for fast, safe &amp; transparent{' '}
+                <span className="text-[#FF5613]">city-wide logistics.</span>
+              </h2>
+
+              <p className="max-w-2xl text-[15.5px] leading-[1.75] text-slate-600">
+                <strong className="font-bold text-slate-950">RideBasket</strong> is an on-demand
+                parcel delivery, courier, and commercial goods transport platform connecting
+                households, shopkeepers, D2C brands, and businesses with verified delivery partners
+                in minutes. Whether you need to send an urgent document across town by{' '}
+                <strong className="font-semibold text-slate-900">Bike or EV Scooter</strong>, move
+                wholesale cartons via a{' '}
+                <strong className="font-semibold text-slate-900">3-Wheeler Cargo</strong>, or shift
+                furniture with a{' '}
+                <strong className="font-semibold text-slate-900">
+                  Mini-Truck, Pickup 8ft, or 14ft Container
+                </strong>
+                , RideBasket gives you upfront per-kilometer pricing with zero hidden charges.
+              </p>
+
+              {/* Open Hairline Feature List (No Cards) */}
+              <div className="grid grid-cols-2 gap-x-8 gap-y-4 border-t border-slate-200/80 pt-6 text-sm font-semibold text-slate-800">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#FF5613]" />
+                  <span>Live GPS pickup &amp; real-time route map</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#FF5613]" />
+                  <span>4-digit OTP verified handover security</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#FF5613]" />
+                  <span>Instant digital invoice &amp; WhatsApp tracking</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#FF5613]" />
+                  <span>Sender Online Pay or Receiver COD options</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 pt-2">
+                <button
+                  type="button"
+                  onClick={() => openBooking({ mode: 'parcel', vehicleId: 'bike' })}
+                  className="tap-scale inline-flex items-center gap-2 rounded-2xl bg-[#110e0c] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(17,14,12,0.18)] transition-colors hover:bg-[#FF5613]"
+                >
+                  <span>Book Your First Delivery</span>
+                  <ArrowRight className="h-4 w-4 stroke-[2.5]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('services')}
+                  className="inline-flex items-center gap-1.5 text-sm font-extrabold text-slate-700 underline-offset-4 transition-colors hover:text-[#FF5613] hover:underline"
+                >
+                  Explore fleet &amp; pricing
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Open Editorial Fleet Showcase + Hairline Stats (No Card Wrapper) */}
+            <div className="col-span-5 space-y-8">
+              <div className="grid grid-cols-2 items-center gap-x-6 gap-y-5">
+                {[
+                  { src: '/veh-bike.jpg', alt: 'RideBasket Bike Courier' },
+                  { src: '/veh-ev.jpg', alt: 'RideBasket EV Delivery Scooter' },
+                  { src: '/veh-auto.jpg', alt: 'RideBasket 3-Wheeler Cargo' },
+                  { src: '/veh-truck.jpg', alt: 'RideBasket Mini-Truck' },
+                ].map((v) => (
+                  <div key={v.src} className="flex h-28 items-center justify-center">
+                    <img
+                      src={v.src}
+                      alt={v.alt}
+                      className="h-full w-full object-contain mix-blend-multiply select-none transition-transform duration-300 hover:scale-105"
+                      draggable={false}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-3 gap-6 border-t border-slate-200/90 pt-6">
+                <div>
+                  <div className="text-2xl font-extrabold tracking-tight text-slate-950">
+                    20 kg–3.5T
+                  </div>
+                  <div className="mt-0.5 text-xs font-medium text-slate-500">
+                    Flexible load range
+                  </div>
+                </div>
+                <div>
+                  <div className="text-2xl font-extrabold tracking-tight text-[#FF5613]">
+                    24×7
+                  </div>
+                  <div className="mt-0.5 text-xs font-medium text-slate-500">
+                    Instant &amp; scheduled
+                  </div>
+                </div>
+                <div>
+                  <div className="text-2xl font-extrabold tracking-tight text-slate-950">
+                    ₹0
+                  </div>
+                  <div className="mt-0.5 text-xs font-medium text-slate-500">
+                    Hidden charges
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* App Download + Centered Scannable QR Code ("Get Your App") */}
+          <DesktopAppDownloadStrip />
+        </section>
+
+        {/* Real-Time Animated Connected 3-Step Flow (Desktop Only) */}
+        <DesktopHowItWorks />
+
+        {/* Open Centered SEO FAQ Section (No Card Box · Desktop Only) */}
+        <section
+          aria-labelledby="faq-heading"
+          className="border-t border-slate-200/80 pt-16"
+        >
+          <div className="mx-auto max-w-4xl space-y-12">
+            {/* Centered Heading & Subheading */}
+            <div className="flex flex-col items-center gap-3 text-center">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#FF5613]">
+                <span className="h-1.5 w-6 rounded-full bg-[#FF5613]" />
+                FAQ
+                <span className="h-1.5 w-6 rounded-full bg-[#FF5613]" />
+              </div>
+              <h2
+                id="faq-heading"
+                className="text-3xl font-extrabold tracking-tight text-slate-950 xl:text-4xl"
+              >
+                Frequently asked questions
+              </h2>
+              <p className="max-w-2xl text-[15px] leading-relaxed text-slate-600">
+                Everything you need to know about RideBasket parcel couriers, EV scooters, cargo
+                trucks, pricing, digital invoices, and OTP-verified handover safety.
+              </p>
+            </div>
+
+            {/* Clean One-by-One Stacked Questions (No Card Box) */}
+            <div className="border-t border-b border-slate-200/90 divide-y divide-slate-200/90">
+              {[
+                {
+                  q: 'What can I send using RideBasket?',
+                  a: 'You can send documents, keys, tiffins, clothes, electronics, shop wholesale cartons, appliances, and full home or office furniture using our Bikes, EV Scooters, 3-Wheelers, Mini-Trucks, 8ft Pickups, and 14ft Containers.',
+                },
+                {
+                  q: 'How is the delivery fare calculated?',
+                  a: 'Fares are calculated upfront based on the exact road driving distance and selected vehicle category. You see the final price before confirming — with zero hidden charges or surprise surcharges.',
+                },
+                {
+                  q: 'How does OTP delivery verification work?',
+                  a: 'Every booking generates a unique 4-digit Pickup OTP. Share it only with your verified RideBasket partner at handover, and track the partner live all the way to the drop location.',
+                },
+                {
+                  q: 'Can the receiver pay cash on delivery (COD)?',
+                  a: 'Yes! While entering receiver details you can choose either Sender Pays (Online via UPI/Card/Wallet) or Receiver Pays (Cash on Delivery) at the destination.',
+                },
+                {
+                  q: 'Which vehicles are available and how much weight do they carry?',
+                  a: 'RideBasket offers 6 vehicle types: Bike Courier & EV Scooter (up to 20 kg), 3-Wheeler Cargo (up to 500 kg), Mini-Truck (up to 1,000 kg), Pickup 8ft (up to 1,500 kg), and 14ft Weather-Proof Container Truck (up to 3,500 kg).',
+                },
+                {
+                  q: 'Can I track my delivery live and share the link with the receiver?',
+                  a: 'Yes! As soon as a partner accepts your booking, you can watch their live GPS route, distance in meters, and ETA on the map. Tap "Share Live Tracking" to send the update directly to the receiver on WhatsApp.',
+                },
+                {
+                  q: 'Can I schedule a pickup in advance or book intercity drops?',
+                  a: 'Yes! Choose instant pickup (4–12 min arrival) or schedule a slot like 30 mins later, Today Evening, or Tomorrow Morning. We also support NCR/intercity hubs including Gurugram, Noida, Faridabad, and Airport Cargo.',
+                },
+                {
+                  q: 'Do you provide digital invoices for business deliveries?',
+                  a: 'Every RideBasket booking includes an instant downloadable digital invoice with booking ID, vehicle details, route distance, receiver info, and complete fare breakdown — ideal for shops, D2C brands, and offices.',
+                },
+                {
+                  q: 'What if I am sending fragile or high-value items?',
+                  a: 'Simply enable the "Fragile / Handle with care" option while selecting your parcel category so your assigned partner receives careful handling instructions before pickup.',
+                },
+                {
+                  q: 'How fast does a RideBasket partner arrive for pickup?',
+                  a: 'Bikes and EV Scooters usually arrive within 4–6 minutes, 3-Wheeler Cargo autos in around 8 minutes, and Mini-Trucks or larger trucks within 12–20 minutes depending on live city traffic.',
+                },
+              ].map((item, idx) => (
+                <details key={item.q} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[16px] font-extrabold text-slate-900 transition-colors hover:text-[#FF5613]">
+                    <span className="flex items-baseline gap-4">
+                      <span className="text-xs font-extrabold tabular-nums text-[#FF5613]/80">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span>{item.q}</span>
+                    </span>
+                    <ChevronDown className="h-5 w-5 shrink-0 text-[#FF5613] transition-transform duration-200 group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-3 pl-9 pr-10 text-[15px] leading-relaxed text-slate-600">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Get in Touch Contact Form (Desktop Only) */}
+        <DesktopContactSection />
+        </div>
       </div>
     </div>
   );

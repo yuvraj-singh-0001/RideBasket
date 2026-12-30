@@ -120,6 +120,8 @@ export function AppProvider({ children }) {
   // Overlays
   const [isLocationOpen, setIsLocationOpen] = useState(false);
   const [isInboxOpen, setIsInboxOpen] = useState(false);
+  const [isAppDownloadOpen, setIsAppDownloadOpen] = useState(false);
+  const [appDownloadContext, setAppDownloadContext] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
 
@@ -218,6 +220,21 @@ export function AppProvider({ children }) {
     if (options.vehicleId) setSelectedVehicleId(options.vehicleId);
     if (typeof options.dropText === 'string') setDropDraft(options.dropText);
     if (options.promo) setPromoDraft(options.promo);
+
+    // On Desktop (>= 1024px), redirect parcel/truck booking triggers to the App Download QR Modal!
+    // Mobile (< 1024px) stays 100% locked with the native booking flow.
+    const isBookingTab =
+      tab === 'plan' || tab === 'package' || tab === 'booking' || tab === 'matching';
+    if (isBookingTab && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      setAppDownloadContext({
+        vehicleId: options.vehicleId || null,
+        mode: options.mode || null,
+        promo: options.promo || null,
+      });
+      setIsAppDownloadOpen(true);
+      return;
+    }
+
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -227,6 +244,14 @@ export function AppProvider({ children }) {
     if (vehicleId) setSelectedVehicleId(vehicleId);
     if (typeof dropText === 'string') setDropDraft(dropText);
     if (promo) setPromoDraft(promo);
+
+    // On Desktop (>= 1024px), show Download App QR Modal instead of mobile booking flow!
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      setAppDownloadContext({ vehicleId: vehicleId || null, mode: mode || null, promo: promo || null });
+      setIsAppDownloadOpen(true);
+      return;
+    }
+
     setActiveTab('booking');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -408,6 +433,9 @@ export function AppProvider({ children }) {
     setIsLocationOpen,
     isInboxOpen,
     setIsInboxOpen,
+    isAppDownloadOpen,
+    setIsAppDownloadOpen,
+    appDownloadContext,
     toasts,
     showToast,
     triggerInstallApp,

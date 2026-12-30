@@ -11,6 +11,7 @@ import {
 } from './components/MobileAppShell';
 import LocationSheet from './components/LocationSheet';
 import InboxSheet from './components/InboxSheet';
+import AppDownloadModal from './components/AppDownloadModal';
 import ToastStack from './components/ToastStack';
 import HomeView from './views/HomeView';
 import PlanDeliveryView from './views/PlanDeliveryView';
@@ -83,6 +84,7 @@ function AppShell({ onReplaySplash }) {
       {/* Adaptive Modals / Drawers */}
       <LocationSheet />
       <InboxSheet />
+      <AppDownloadModal />
     </>
   );
 }
@@ -135,10 +137,41 @@ function useDynamicThemeColor(stage, activeTab) {
   }, [stage, activeTab]);
 }
 
+const SESSION_KEY = 'ridebasket_session_expires_at';
+const SESSION_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+function hasValidSession() {
+  try {
+    const expiresAt = Number(localStorage.getItem(SESSION_KEY) || '0');
+    if (expiresAt > Date.now()) return true;
+    if (expiresAt) localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  return false;
+}
+
+function startSession() {
+  try {
+    localStorage.setItem(SESSION_KEY, String(Date.now() + SESSION_TTL_MS));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function AppContent() {
   // Flow: 'playing' (splash video) -> 'revealing' (LIVE onboarding) -> 'onboarding' -> 'auth' -> 'app'
-  const [stage, setStage] = useState('playing');
-  const [showSplash, setShowSplash] = useState(true);
+  // If user verified OTP within the last 5 minutes, skip splash/auth directly back to 'app' on refresh!
+  const [stage, setStage] = useState(() => (hasValidSession() ? 'app' : 'playing'));
+  const [showSplash, setShowSplash] = useState(() => !hasValidSession());
   const [lang, setLang] = useState('en');
   const [authStep, setAuthStep] = useState('details');
 
@@ -270,6 +303,14 @@ function AppContent() {
   }, []);
 
   const handleAuthComplete = useCallback(() => {
+    startSession();
+    tabHistoryRef.current = ['home'];
+    setActiveTab('home');
+    setStage('app');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [setActiveTab]);
+
+  const handleSkipToApp = useCallback(() => {
     tabHistoryRef.current = ['home'];
     setActiveTab('home');
     setStage('app');
@@ -277,6 +318,7 @@ function AppContent() {
   }, [setActiveTab]);
 
   const handleReplaySplash = useCallback(() => {
+    clearSession();
     setStage('playing');
     setShowSplash(true);
   }, []);
@@ -304,6 +346,8 @@ function AppContent() {
             lang={lang}
             onChangeLang={setLang}
             onGetStarted={handleGetStarted}
+            onDesktopComplete={handleAuthComplete}
+            onSkip={handleSkipToApp}
             className={stage === 'revealing' ? 'animate-live-page-settle' : ''}
           />
         </div>

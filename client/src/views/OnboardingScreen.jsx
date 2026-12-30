@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
+import DesktopLoginGate from '../components/DesktopLoginGate';
 
 const SLIDES = {
   en: [
@@ -44,7 +45,14 @@ const DOT_SLOTS = [
   { left: 38, width: 26, dotLeft: 48 },
 ];
 
-export default function OnboardingScreen({ onGetStarted, lang: controlledLang, onChangeLang, className = '' }) {
+export default function OnboardingScreen({
+  onGetStarted,
+  onDesktopComplete,
+  onSkip,
+  lang: controlledLang,
+  onChangeLang,
+  className = '',
+}) {
   const [localLang, setLocalLang] = useState('en');
   const lang = controlledLang || localLang;
   const setLang = onChangeLang || setLocalLang;
@@ -134,17 +142,17 @@ export default function OnboardingScreen({ onGetStarted, lang: controlledLang, o
   return (
     <div
       style={isHindi ? { fontFamily: '"Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif' } : undefined}
-      className={`min-h-dvh w-full bg-white text-slate-900 transition-all duration-300 lg:flex lg:items-center lg:justify-center lg:bg-[#f6f5f3] lg:p-8 ${
+      className={`min-h-dvh w-full bg-white text-slate-900 transition-all duration-300 ${
         leaving ? 'scale-[0.985] opacity-0' : 'opacity-100'
       } ${className}`}
     >
-      {/* Mobile full-screen native layout / Desktop refined split card */}
-      <div className="relative flex min-h-dvh w-full flex-col justify-between bg-white px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:min-h-[620px] lg:max-w-5xl lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 lg:rounded-[2.5rem] lg:border lg:border-slate-200/80 lg:p-12 lg:shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
+      {/* ================= MOBILE NATIVE LAYOUT (< lg) — 100% LOCKED ================= */}
+      <div className="relative flex min-h-dvh w-full flex-col justify-between bg-white px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:hidden">
         {/* Top-right clean Language Toggle: English | हिंदी (no icon) */}
         <div
           role="group"
           aria-label="Choose language"
-          className="absolute top-[max(1rem,env(safe-area-inset-top))] right-5 z-20 inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-slate-50 p-1 shadow-xs lg:top-7 lg:right-7"
+          className="absolute top-[max(1rem,env(safe-area-inset-top))] right-5 z-20 inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-slate-50 p-1 shadow-xs"
         >
           <button
             type="button"
@@ -170,21 +178,20 @@ export default function OnboardingScreen({ onGetStarted, lang: controlledLang, o
           </button>
         </div>
 
-        {/* Left Column on Desktop / Main Flow on Mobile */}
-        <div className="flex flex-1 flex-col items-center justify-between lg:col-span-6 lg:h-full lg:items-start lg:justify-center lg:text-left">
+        <div className="flex flex-1 flex-col items-center justify-between">
           {/* Pure cardless PNG Logo + RideBasket. wordmark + tagline ONLY */}
-          <div className="mt-14 flex flex-col items-center text-center lg:mt-0 lg:items-start lg:text-left">
+          <div className="mt-14 flex flex-col items-center text-center">
             <img
               src="/mainlogo-dark.png"
               alt="RideBasket logo"
-              className="h-14 w-auto object-contain select-none lg:h-16"
+              className="h-14 w-auto object-contain select-none"
               draggable={false}
             />
 
-            <h1 className="mt-2.5 text-[2rem] font-extrabold leading-none tracking-tight text-[#111318] lg:text-[2.5rem]">
+            <h1 className="mt-2.5 text-[2rem] font-extrabold leading-none tracking-tight text-[#111318]">
               RideBasket<span className="text-[#FF5613]">.</span>
             </h1>
-            <p className={`mt-2 text-[11px] font-semibold text-slate-400 lg:text-xs ${isHindi ? 'tracking-normal' : 'tracking-[0.14em]'}`}>
+            <p className={`mt-2 text-[11px] font-semibold text-slate-400 ${isHindi ? 'tracking-normal' : 'tracking-[0.14em]'}`}>
               {tagline}
             </p>
           </div>
@@ -193,7 +200,7 @@ export default function OnboardingScreen({ onGetStarted, lang: controlledLang, o
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="my-4 flex w-full flex-1 items-center justify-center lg:hidden"
+            className="my-4 flex w-full flex-1 items-center justify-center"
           >
             <img
               src="/onboarding-logistics.jpg"
@@ -207,23 +214,22 @@ export default function OnboardingScreen({ onGetStarted, lang: controlledLang, o
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="w-full text-center lg:mt-8 lg:text-left"
+            className="w-full text-center"
           >
-            <div key={`${lang}-${activeSlide}`} className="animate-slide-text-in min-h-[116px] lg:min-h-[132px]">
-              <h2 className={`font-extrabold tracking-tight text-[#111318] ${isHindi ? 'text-[1.5rem] leading-[1.32] lg:text-[1.95rem]' : 'text-[1.6rem] leading-[1.18] lg:text-[2.1rem]'}`}>
+            <div key={`${lang}-${activeSlide}`} className="animate-slide-text-in min-h-[116px]">
+              <h2 className={`font-extrabold tracking-tight text-[#111318] ${isHindi ? 'text-[1.5rem] leading-[1.32]' : 'text-[1.6rem] leading-[1.18]'}`}>
                 {current.title}
                 <br />
                 {current.titleLine2}
               </h2>
-              <p className="mx-auto mt-2.5 max-w-[320px] text-[13.5px] font-medium leading-relaxed text-slate-500 lg:mx-0 lg:max-w-md lg:text-[15px]">
+              <p className="mx-auto mt-2.5 max-w-[320px] text-[13.5px] font-medium leading-relaxed text-slate-500">
                 {current.desc}
               </p>
             </div>
 
             {/* Elastic Rubber-Band Worm Pagination Indicator */}
-            <div className="mt-4 flex items-center justify-center lg:justify-start">
+            <div className="mt-4 flex items-center justify-center">
               <div className="relative h-2.5 w-[64px]">
-                {/* Stationary background dots */}
                 {DOT_SLOTS.map((slot, idx) => (
                   <button
                     key={idx}
@@ -235,7 +241,6 @@ export default function OnboardingScreen({ onGetStarted, lang: controlledLang, o
                   />
                 ))}
 
-                {/* Active stretching rubber-band worm pill */}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#FF5613]"
@@ -251,7 +256,7 @@ export default function OnboardingScreen({ onGetStarted, lang: controlledLang, o
           </div>
 
           {/* Primary CTA Button + Trust Footer */}
-          <div className="mt-6 w-full space-y-3.5 lg:mt-8 lg:max-w-sm">
+          <div className="mt-6 w-full space-y-3.5">
             <button
               type="button"
               onClick={handleGetStarted}
@@ -261,25 +266,21 @@ export default function OnboardingScreen({ onGetStarted, lang: controlledLang, o
               <ArrowRight className="h-4.5 w-4.5 stroke-[2.6]" />
             </button>
 
-            <div className="flex items-center justify-center gap-1.5 text-[11.5px] font-semibold text-slate-400 lg:justify-start">
+            <div className="flex items-center justify-center gap-1.5 text-[11.5px] font-semibold text-slate-400">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               <span>{trustLabel}</span>
             </div>
           </div>
         </div>
-
-        {/* Desktop Right Column Illustration */}
-        <div className="hidden lg:col-span-6 lg:flex lg:items-center lg:justify-center">
-          <div className="relative flex w-full items-center justify-center rounded-[2rem] bg-gradient-to-br from-slate-50/80 via-white to-orange-50/40 p-6">
-            <img
-              src="/onboarding-logistics.jpg"
-              alt="RideBasket delivery scooter and mini-truck"
-              className="w-full max-w-[460px] object-contain mix-blend-multiply select-none"
-              draggable={false}
-            />
-          </div>
-        </div>
       </div>
+
+      {/* ================= DESKTOP SINGLE-PAGE LOGIN / SKIP (>= lg) ================= */}
+      <DesktopLoginGate
+        lang={lang}
+        onChangeLang={setLang}
+        onComplete={onDesktopComplete || onGetStarted}
+        onSkip={onSkip || onDesktopComplete || onGetStarted}
+      />
     </div>
   );
 }
