@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+client/node_modules/
+.pnp/
+.pnp.js
+
+# Production builds
+dist/
+client/dist/
+dist-ssr/
+build/
+client/build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment & secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Editor & IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Caches & temp
+.vite/
+client/.vite/
+.cache/
+.eslintcache
+coverage/
+*.tsbuildinfo
+*.local

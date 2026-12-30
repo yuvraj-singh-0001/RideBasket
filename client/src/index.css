@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand-50: #fff4ee;
+  --color-brand-100: #ffe4d5;
+  --color-brand-200: #ffc5a8;
+  --color-brand-300: #ff9c70;
+  --color-brand-400: #ff7038;
+  --color-brand-500: #ff5613;
+  --color-brand-600: #ea4508;
+  --color-brand-700: #c23306;
+  --color-brand-800: #9a290d;
+  --color-brand-900: #7c240f;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overscroll-behavior-y: contain;
+    overflow-x: hidden;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+/* Native-app scrollbar hiding for horizontal snap carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth safe-area helpers for notched mobile devices */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Subtle app animations */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.95) translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes float-up {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes vehicle-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ========== One-Way Corner Circular Reveal (Video → Live App) ========== */
+@keyframes corner-expand-oneway {
+  0% {
+    clip-path: circle(0% at 0% 100%);
+  }
+  100% {
+    clip-path: circle(155% at 0% 100%);
+  }
+}
+
+@keyframes wave-video-settle {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.03);
+    opacity: 0.72;
+  }
+}
+
+@keyframes app-corner-content-settle {
+  0% {
+    transform: scale(1.022) translateY(8px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes logo-breathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 14px rgba(204, 88, 36, 0.28));
+  }
+  50% {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 24px rgba(204, 88, 36, 0.45));
+  }
+}
+
+.animate-wave-rim-dark {
+  animation: corner-expand-oneway 0.88s cubic-bezier(0.25, 0.85, 0.25, 1) forwards;
+}
+
+.animate-wave-rim-warm {
+  animation: corner-expand-oneway 0.9s cubic-bezier(0.25, 0.85, 0.25, 1) 0.08s both;
+}
+
+.animate-app-corner-reveal {
+  animation: corner-expand-oneway 0.94s cubic-bezier(0.25, 0.85, 0.25, 1) 0.16s both;
+}
+
+.animate-app-inner-settle {
+  animation: app-corner-content-settle 1s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.animate-wave-video-hold {
+  animation: wave-video-settle 0.95s ease-out forwards;
+}
+
+.animate-logo-breathe {
+  animation: logo-breathe 2.2s ease-in-out infinite;
+}
+
+.animate-sheet-up {
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-drawer-in {
+  animation: drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pop-in {
+  animation: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-float-up {
+  animation: float-up 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-dash-flow {
+  animation: dash-flow 1.2s linear infinite;
+}
+
+.animate-vehicle-pulse {
+  animation: vehicle-pulse 1.8s ease-out infinite;
+}
+
+/* Tactile press feel on mobile */
+.tap-scale {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tap-scale:active {
+  transform: scale(0.96);
+}
