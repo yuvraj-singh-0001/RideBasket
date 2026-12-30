@@ -36,13 +36,17 @@ export default function PlanDeliveryView() {
     activeAddress,
     addresses,
     liveCoords,
+    pickupCoords,
     detectLiveLocation,
     isLocating,
     scheduleSlot,
     setScheduleSlot,
     serviceMode,
     selectedVehicleId,
-    openBooking,
+    setDropDraft,
+    setPickupDraft,
+    setPickupCoords,
+    setDropCoords,
     navigateTo,
     setIsLocationOpen,
     bookingReceiver,
@@ -238,17 +242,17 @@ export default function PlanDeliveryView() {
       showToast('Please enter drop location', 'info');
       return;
     }
-    // Open sleek Receiver Details bottom sheet before vehicle selection!
-    setShowReceiverSheet(true);
+    // Save selected drop & jump directly into "What are you sending?" (Step 1 of 2)!
+    setDropDraft(dropQuery.trim());
+    navigateTo('package', { mode: serviceMode });
   };
 
   const handleReceiverSaved = () => {
     setShowReceiverSheet(false);
-    openBooking({
-      mode: serviceMode,
-      vehicleId: serviceMode === 'truck' ? 'truck' : 'bike',
-      dropText: dropQuery.trim(),
-    });
+    // Step 2: Go straight to Parcel Category & Weight ("What are you sending?")
+    setPickupDraft(pickupQuery.trim());
+    setDropDraft(dropQuery.trim());
+    navigateTo('package', { mode: serviceMode });
   };
 
   const handleClearPickup = () => {
@@ -267,20 +271,48 @@ export default function PlanDeliveryView() {
     dropInputRef.current?.focus();
   };
 
-  const handlePickSuggestion = (label) => {
+  const handlePickSuggestion = (itemOrLabel, maybeCoords = null) => {
+    const label =
+      typeof itemOrLabel === 'string'
+        ? itemOrLabel
+        : `${itemOrLabel.title}${
+            itemOrLabel.detail && itemOrLabel.detail !== itemOrLabel.title
+              ? `, ${itemOrLabel.detail.split(',').slice(0, 2).join(',')}`
+              : ''
+          }`;
+    const coords = typeof itemOrLabel === 'object' ? itemOrLabel.coords : maybeCoords;
+
     if (activeField === 'pickup') {
       setPickupQuery(label);
       setPickupSelected(true);
+      setPickupDraft(label);
+      if (coords) setPickupCoords(coords);
       setLiveResults([]);
-      // Auto-advance cursor to Drop Location (Uber-style!)
-      setActiveField('drop');
-      setTimeout(() => dropInputRef.current?.focus(), 80);
+      if (dropQuery.trim().length >= 2) {
+        setInputFocused(false);
+        pickupInputRef.current?.blur();
+        dropInputRef.current?.blur();
+        setDropDraft(dropQuery.trim());
+        // Step 1 complete -> open Receiver Details sheet!
+        setTimeout(() => setShowReceiverSheet(true), 220);
+      } else {
+        setActiveField('drop');
+        setTimeout(() => dropInputRef.current?.focus(), 80);
+      }
     } else {
       setDropQuery(label);
       setDropSelected(true);
+      setDropDraft(label);
+      if (coords) setDropCoords(coords);
       setLiveResults([]);
       setInputFocused(false);
       dropInputRef.current?.blur();
+      // Both Pickup & Drop filled -> open Receiver Details sheet first!
+      if (pickupQuery.trim().length >= 2) {
+        setPickupDraft(pickupQuery.trim());
+        if (liveCoords && !pickupCoords) setPickupCoords(liveCoords);
+        setTimeout(() => setShowReceiverSheet(true), 220);
+      }
     }
   };
 
@@ -726,15 +758,7 @@ export default function PlanDeliveryView() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() =>
-                  handlePickSuggestion(
-                    `${item.title}${
-                      item.detail && item.detail !== item.title
-                        ? `, ${item.detail.split(',').slice(0, 2).join(',')}`
-                        : ''
-                    }`
-                  )
-                }
+                onClick={() => handlePickSuggestion(item)}
                 className="tap-scale flex w-full items-center gap-3 py-3.5 text-left transition-colors hover:bg-slate-50/80"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
@@ -771,50 +795,37 @@ export default function PlanDeliveryView() {
           })}
         </div>
 
-        {/* ================= BOTTOM BAR (Hidden while actively searching so 3–5 suggestions show clearly!) ================= */}
-        {(!compactMode || bothReady) && (
+        {/* ================= BOTTOM BAR (No Continue button needed — auto-redirects when both locations set!) ================= */}
+        {!compactMode && (
           <div className="sticky right-0 bottom-0 left-0 z-20 flex items-center gap-3 border-t border-slate-100 bg-white/96 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_28px_rgba(15,23,42,0.06)] backdrop-blur-md">
-            {bothReady ? (
-              <button
-                type="button"
-                onClick={handleContinueToBooking}
-                className="tap-scale animate-pop-in flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF5613] to-[#ff6b2b] py-3.5 text-[14.5px] font-extrabold text-white shadow-[0_12px_28px_rgba(255,86,19,0.35)] hover:brightness-105"
-              >
-                <span>Continue to Vehicle Selection</span>
-                <ArrowRight className="h-4.5 w-4.5 stroke-[2.6]" />
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIntercity((v) => !v);
-                    setActiveField('drop');
-                    setDropQuery('');
-                    setLiveResults([]);
-                  }}
-                  className={`tap-scale flex flex-1 items-center justify-center gap-2 rounded-full border py-3 text-[13px] font-extrabold transition-all shadow-[0_4px_14px_rgba(15,23,42,0.05)] ${
-                    intercity
-                      ? 'border-[#141211] bg-[#141211] text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                  }`}
-                >
-                  <Globe className="h-4 w-4" />
-                  <span className="truncate">
-                    {intercity ? 'Local City' : 'Intercity / Other City'}
-                  </span>
-                </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIntercity((v) => !v);
+                setActiveField('drop');
+                setDropQuery('');
+                setLiveResults([]);
+              }}
+              className={`tap-scale flex flex-1 items-center justify-center gap-2 rounded-full border py-3 text-[13px] font-extrabold transition-all shadow-[0_4px_14px_rgba(15,23,42,0.05)] ${
+                intercity
+                  ? 'border-[#141211] bg-[#141211] text-white'
+                  : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              <Globe className="h-4 w-4" />
+              <span className="truncate">
+                {intercity ? 'Local City' : 'Intercity / Other City'}
+              </span>
+            </button>
 
-                <button
-                  type="button"
-                  onClick={() => setShowMapSheet(true)}
-                  className="tap-scale flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF5613] to-[#ff6b2b] py-3 text-[13px] font-extrabold text-white shadow-[0_10px_24px_rgba(255,86,19,0.35)] hover:brightness-105"
-                >
-                  <MapPin className="h-4 w-4" />
-                  <span>Pin on Map</span>
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => setShowMapSheet(true)}
+              className="tap-scale flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF5613] to-[#ff6b2b] py-3 text-[13px] font-extrabold text-white shadow-[0_10px_24px_rgba(255,86,19,0.35)] hover:brightness-105"
+            >
+              <MapPin className="h-4 w-4" />
+              <span>Pin on Map</span>
+            </button>
           </div>
         )}
 
@@ -861,6 +872,11 @@ export default function PlanDeliveryView() {
                   setDropQuery(chosen);
                   setDropSelected(true);
                   setShowMapSheet(false);
+                  if (pickupQuery.trim().length >= 2) {
+                    setPickupDraft(pickupQuery.trim());
+                    setDropDraft(chosen);
+                    setTimeout(() => setShowReceiverSheet(true), 180);
+                  }
                 }}
                 className="tap-scale w-full rounded-2xl bg-[#FF5613] py-3.5 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(255,86,19,0.3)]"
               >

@@ -69,6 +69,16 @@ export function AppProvider({ children }) {
   const [selectedVehicleId, setSelectedVehicleId] = useState('bike');
   const [scheduleSlot, setScheduleSlot] = useState('now');
   const [dropDraft, setDropDraft] = useState('');
+  const [pickupDraft, setPickupDraft] = useState('');
+  const [pickupCoords, setPickupCoords] = useState(null);
+  const [dropCoords, setDropCoords] = useState(null);
+  const [bookingPackage, setBookingPackage] = useState({
+    categoryId: 'tech',
+    categoryLabel: 'Electronics',
+    sizeId: 'medium',
+    weight: '5 – 20 kg',
+    fragile: true,
+  });
   const [promoDraft, setPromoDraft] = useState('FIRST20');
   const [bookingReceiver, setBookingReceiver] = useState(() => saved?.bookingReceiver || {
     name: '',
@@ -355,6 +365,14 @@ export function AppProvider({ children }) {
     setScheduleSlot,
     dropDraft,
     setDropDraft,
+    pickupDraft,
+    setPickupDraft,
+    pickupCoords,
+    setPickupCoords,
+    dropCoords,
+    setDropCoords,
+    bookingPackage,
+    setBookingPackage,
     promoDraft,
     setPromoDraft,
     bookingReceiver,

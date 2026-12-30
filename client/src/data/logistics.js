@@ -145,6 +145,7 @@ export const DROP_SUGGESTIONS = [
     km: '14.2 km',
     estKm: 14.2,
     city: 'local',
+    coords: { lat: 28.6315, lng: 77.2167 },
   },
   {
     id: 'ds2',
@@ -153,6 +154,7 @@ export const DROP_SUGGESTIONS = [
     km: '8.5 km',
     estKm: 8.5,
     city: 'local',
+    coords: { lat: 28.5504, lng: 77.2683 },
   },
   {
     id: 'ds3',
@@ -161,6 +163,7 @@ export const DROP_SUGGESTIONS = [
     km: '6.1 km',
     estKm: 6.1,
     city: 'local',
+    coords: { lat: 28.5284, lng: 77.2194 },
   },
   {
     id: 'ds4',
@@ -169,6 +172,7 @@ export const DROP_SUGGESTIONS = [
     km: '11.4 km',
     estKm: 11.4,
     city: 'local',
+    coords: { lat: 28.5677, lng: 77.2433 },
   },
   {
     id: 'ds5',
@@ -177,6 +181,7 @@ export const DROP_SUGGESTIONS = [
     km: '7.8 km',
     estKm: 7.8,
     city: 'local',
+    coords: { lat: 28.5494, lng: 77.2519 },
   },
   {
     id: 'ds6',
@@ -185,6 +190,7 @@ export const DROP_SUGGESTIONS = [
     km: '24.5 km',
     estKm: 24.5,
     city: 'intercity',
+    coords: { lat: 28.495, lng: 77.0895 },
   },
   {
     id: 'ds7',
@@ -193,6 +199,7 @@ export const DROP_SUGGESTIONS = [
     km: '21.8 km',
     estKm: 21.8,
     city: 'intercity',
+    coords: { lat: 28.5708, lng: 77.3261 },
   },
   {
     id: 'ds8',
@@ -201,6 +208,7 @@ export const DROP_SUGGESTIONS = [
     km: '28.4 km',
     estKm: 28.4,
     city: 'intercity',
+    coords: { lat: 28.3688, lng: 77.3198 },
   },
   {
     id: 'ds9',
@@ -209,6 +217,7 @@ export const DROP_SUGGESTIONS = [
     km: '19.6 km',
     estKm: 19.6,
     city: 'intercity',
+    coords: { lat: 28.5562, lng: 77.1 },
   },
 ];
 

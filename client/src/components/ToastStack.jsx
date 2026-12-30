@@ -18,10 +18,10 @@ export default function ToastStack() {
             : CheckCircle2;
         const colors =
           toast.tone === 'error'
-            ? 'bg-rose-600 text-white'
+            ? 'bg-rose-600 text-white shadow-rose-950/20'
             : toast.tone === 'info'
-            ? 'bg-slate-900 text-white'
-            : 'bg-orange-700 text-white';
+            ? 'bg-[#141211] text-white shadow-black/25'
+            : 'bg-emerald-600 text-white shadow-emerald-950/20';
 
         return (
           <div

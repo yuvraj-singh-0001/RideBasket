@@ -273,3 +273,15 @@
 .tap-scale:active {
   transform: scale(0.96);
 }
+
+/* Clean custom Leaflet pin resets */
+.rb-map-pin,
+.rb-vehicle-marker {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background: #f2efe9 !important;
+}

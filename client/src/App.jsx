@@ -14,6 +14,8 @@ import InboxSheet from './components/InboxSheet';
 import ToastStack from './components/ToastStack';
 import HomeView from './views/HomeView';
 import PlanDeliveryView from './views/PlanDeliveryView';
+import PackageDetailsView from './views/PackageDetailsView';
+import ChooseVehicleView from './views/ChooseVehicleView';
 import ServicesView from './views/ServicesView';
 import BookingView from './views/BookingView';
 import OrdersView from './views/OrdersView';
@@ -32,10 +34,12 @@ function AppShell({ onReplaySplash }) {
     switch (activeTab) {
       case 'plan':
         return <PlanDeliveryView />;
+      case 'package':
+        return <PackageDetailsView />;
       case 'services':
         return <ServicesView />;
       case 'booking':
-        return <BookingView />;
+        return <ChooseVehicleView />;
       case 'orders':
         return <OrdersView />;
       case 'account':
@@ -46,7 +50,8 @@ function AppShell({ onReplaySplash }) {
     }
   };
 
-  const isFullScreenMobile = activeTab === 'plan';
+  const isFullScreenMobile =
+    activeTab === 'plan' || activeTab === 'package' || activeTab === 'booking';
 
   return (
     <>
@@ -83,8 +88,11 @@ function useDynamicThemeColor(stage, activeTab) {
         ? '#000000'
         : stage === 'auth' || (stage === 'app' && activeTab === 'plan')
         ? '#110e0c'
+        : stage === 'app' && activeTab === 'package'
+        ? '#fff4ee'
         : '#ffffff';
-    const statusBarStyle = color === '#ffffff' ? 'default' : 'black-translucent';
+    const statusBarStyle =
+      color === '#ffffff' || color === '#fff4ee' ? 'default' : 'black-translucent';
 
     const applyMeta = () => {
       document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
