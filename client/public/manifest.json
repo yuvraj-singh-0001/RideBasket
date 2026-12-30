@@ -1,12 +1,12 @@
 {
-  "name": "RideBasket — Rides & Grocery Delivery",
+  "name": "RideBasket — Fast Parcel Delivery & Mini-Truck Logistics",
   "short_name": "RideBasket",
-  "description": "Book rides, order fresh groceries in 10 minutes, and send instant city parcels.",
+  "description": "Send parcels, documents, shop stock & heavy loads across your city with Bikes, EV Scooters, 3-Wheelers & Mini-Trucks — live GPS tracking & 4-digit OTP safety.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#110e0c",
+  "theme_color": "#110e0c",
   "icons": [
     {
       "src": "/mainlogo.png",

@@ -12,48 +12,88 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="RideBasket" />
+
+    <!-- Primary SEO Meta Tags -->
+    <title>RideBasket — Fast Parcel Delivery, Bike Courier &amp; Mini-Truck Booking</title>
+    <meta
+      name="title"
+      content="RideBasket — Fast Parcel Delivery, Bike Courier & Mini-Truck Booking"
+    />
     <meta
       name="description"
-      content="RideBasket is India's fast, safe, and smart logistics platform for same-day parcel delivery, bike & EV scooter couriers, 3-wheeler cargo, and mini-truck booking with live GPS tracking and OTP-verified handover."
+      content="Send documents, parcels, shop stock & heavy loads across Delhi NCR in minutes with Bikes, EV Scooters, 3-Wheelers & Mini-Trucks. Live GPS pickup, 4-digit OTP handover, upfront fares & instant digital invoices."
     />
     <meta
       name="keywords"
-      content="RideBasket, parcel delivery, courier service, bike courier, EV scooter delivery, mini truck booking, 3-wheeler cargo, house shifting, same day delivery India, live OTP tracking, logistics app"
+      content="RideBasket, parcel delivery, courier service, bike courier, EV scooter delivery, mini truck booking, 3-wheeler cargo, house shifting, same day delivery Delhi NCR, live OTP tracking, logistics app India"
     />
     <meta name="author" content="RideBasket Logistics" />
     <meta name="robots" content="index, follow" />
+    <meta name="language" content="English, Hindi" />
+
+    <!-- Open Graph / WhatsApp / Facebook / LinkedIn Link Preview -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:site_name" content="RideBasket" />
-    <meta property="og:title" content="RideBasket — Fast Parcel Delivery, Bike Courier & Mini-Truck Booking" />
+    <meta
+      property="og:title"
+      content="RideBasket — Fast Parcel Delivery, Bike Courier & Mini-Truck Booking"
+    />
     <meta
       property="og:description"
-      content="Send documents, parcels, shop stock & heavy loads across your city in minutes with Bikes, EV Scooters, 3-Wheelers & Mini-Trucks. Live GPS & OTP safety."
+      content="Send documents, parcels, shop stock & heavy loads across your city in minutes with Bikes, EV Scooters, 3-Wheelers & Mini-Trucks. Live GPS tracking & 4-digit OTP safety."
     />
     <meta property="og:image" content="/mainlogo-dark.png" />
+    <meta property="og:image:secure_url" content="/mainlogo-dark.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="753" />
+    <meta property="og:image:height" content="331" />
+    <meta property="og:image:alt" content="RideBasket Logo" />
+
+    <!-- Twitter / X Link Preview -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="RideBasket — Fast, Safe & Smart Logistics" />
+    <meta
+      name="twitter:title"
+      content="RideBasket — Fast Parcel Delivery, Bike Courier & Mini-Truck Booking"
+    />
     <meta
       name="twitter:description"
-      content="Book bike couriers, EV scooters, 3-wheelers & mini-trucks online with upfront pricing and live tracking."
+      content="Book bike couriers, EV scooters, 3-wheelers & mini-trucks online with live GPS pickup, upfront fares, and OTP-verified handover."
     />
+    <meta name="twitter:image" content="/mainlogo-dark.png" />
+    <meta name="twitter:image:alt" content="RideBasket Logo" />
+
+    <!-- Structured Data (JSON-LD) for Google Search -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "RideBasket",
         "description": "On-demand parcel delivery, bike and EV scooter courier service, 3-wheeler cargo, and mini-truck booking platform with live GPS tracking and OTP-verified handover.",
+        "logo": "/mainlogo-dark.png",
+        "image": "/mainlogo-dark.png",
         "areaServed": "IN",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "New Delhi",
+          "addressCountry": "IN"
+        },
         "serviceType": [
           "Same-day Parcel Delivery",
           "Bike & EV Scooter Courier",
           "3-Wheeler Cargo Transport",
-          "Mini-Truck & House Shifting"
+          "Mini-Truck & House Shifting",
+          "14ft Container Truck Logistics"
         ]
       }
     </script>
+
+    <!-- Icons & PWA Manifest -->
     <link rel="icon" type="image/png" href="/mainlogo.png" />
     <link rel="apple-touch-icon" href="/mainlogo.png" />
     <link rel="manifest" href="/manifest.json" />
+
+    <!-- Preload Key Media Assets -->
     <link rel="preload" as="video" href="/shalash-screen.mp4" type="video/mp4" />
     <link rel="preload" as="image" href="/mainlogo.png" />
     <link rel="preload" as="image" href="/mainlogo-dark.png" />
@@ -70,13 +110,14 @@
     <link rel="preload" as="image" href="/promo-ev-boxes.jpg" />
     <link rel="preload" as="image" href="/promo-auto-cargo.jpg" />
     <link rel="preload" as="image" href="/promo-truck-cargo.jpg" />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <title>RideBasket — Fast Parcel Delivery, Bike Courier &amp; Mini-Truck Booking</title>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-orange-200 selection:text-orange-950">
     <div id="root"></div>
